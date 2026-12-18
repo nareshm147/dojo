@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" integrity="sha384-sPwMflxqfAN+Q5mvlkLmHiX3PORGbZSXHiSGPTXT9VHCD/AB+b+r+vJWsqprv+7k" crossorigin="anonymous" defer></script>
 <script src="firebase-config.js"></script>
 <style>
   /* ---------- Theme: Night (default) ---------- */
@@ -1925,7 +1925,7 @@ function renderClan() {
       <p class="muted">It needs a free Firebase project. Follow <b>DEPLOY.md</b> and paste your config into <b>firebase-config.js</b>.<br>Until then, everything works offline on this device.</p>
     </div>`;
   } else if (Cloud.status === "error") {
-    html += `<div class="card"><div class="section-title"><h3>Couldn't connect</h3></div><p class="muted small">${esc(Cloud.error)}</p><div style="margin-top:12px"><button class="btn" data-act="retry-cloud">Try again</button></div></div>`;
+    html += `<div class="card"><div class="section-title"><h3>Couldn't connect</h3></div><p class="muted small">${esc(Cloud.error)}</p><div class="row" style="margin-top:12px"><button class="btn" data-act="retry-cloud">Try again</button>${Cloud.user ? `<button class="btn ghost" data-act="signout">Sign out / switch account</button>` : ""}</div></div>`;
   } else if (Cloud.status === "signedOut") {
     html += `<div class="card empty">
       <div class="pair">${crestSVG("helmet", "victory", 82)}${crestSVG("demon", "victory", 82)}</div>
@@ -2313,7 +2313,7 @@ async function cloudOnAuth(user) {
     console.error(err);
     Cloud.status = "error";
     Cloud.error = err.code === "permission-denied"
-      ? "Permission denied. Did you publish the Firestore rules from firestore.rules?"
+      ? "Access denied. This dojo only lets in the Google accounts listed in the Firestore rules. If you should have access, ask the owner to add your Gmail address and publish the rules again."
       : err.message;
   }
   render();
@@ -2482,6 +2482,11 @@ async function cloudAddMember(raw) {
   }
   if (Cloud.me && code === Cloud.me.code) {
     toast("That's your own code.");
+    return;
+  }
+  const current = (Cloud.me && Array.isArray(Cloud.me.buddies)) ? Cloud.me.buddies : [];
+  if (current.length >= 10) {
+    toast("Your clan is full (10 members max).");
     return;
   }
   try {
