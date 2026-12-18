@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dojo · DSA Training Tracker</title>
+<meta name="theme-color" content="#0a0a0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+<script src="firebase-config.js"></script>
+<style>
+  /* ---------- Theme: Night (default) ---------- */
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a0c;
+    --bg-glow: #3a0a10;
+    --card: #121215;
+    --card-hi: #18181c;
+    --ink: #ece6da;
+    --muted: #8e897f;
+    --line: #26262c;
+    --line-strong: #36363e;
+    --accent: #c8102e;
+    --accent-strong: #9e0c24;
+    --accent-ink: #fff4ef;
+    --accent-soft: rgba(200, 16, 46, .14);
+    --gold: #c9a227;
+    --gold-soft: rgba(201, 162, 39, .12);
+    --easy: #8fb59a;
+    --med: #d4af37;
+    --hard: #ef5350;
+    --done-bg: rgba(201, 162, 39, .06);
+    --heat0: #1c1c21;
+    --heat1: #4a141c;
+    --heat2: #8a1526;
+    --heat3: #d11f3a;
+    --rest-cell: #3b3d4a;
+    --sky1: #0b0809;
+    --sky2: #3d0c13;
+    --sun: #c8102e;
+    --sun-glow: #ff3b4f;
+    --mtn-far: #2a1519;
+    --mtn-mid: #180d10;
+    --ground: #070506;
+    --figure: #020102;
+    --mist: #4a141b;
+    --ember: #ff5a2c;
+    --shadow: 0 20px 40px -24px rgba(0, 0, 0, .95);
+    --radius: 12px;
+    --font: "Inter", "Segoe UI", system-ui, sans-serif;
+    --font-head: "Oswald", "Arial Narrow", "Segoe UI", sans-serif;
+    --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .7 0 0 0 0 .6 0 0 0 0 .55 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* ---------- Theme: Paper (ink on rice paper) ---------- */
+  [data-theme="light"] {
+    color-scheme: light;
+    --bg: #ebe3d3;
+    --bg-glow: #f6efe2;
+    --card: #f5efe3;
+    --card-hi: #faf6ee;
+    --ink: #1c1a17;
+    --muted: #6b645a;
+    --line: #d8cdb8;
+    --line-strong: #c4b69b;
+    --accent: #b3122b;
+    --accent-strong: #8f0e22;
+    --accent-ink: #fff6f0;
+    --accent-soft: rgba(179, 18, 43, .1);
+    --gold: #9a7612;
+    --gold-soft: rgba(154, 118, 18, .12);
+    --easy: #3f7a52;
+    --med: #9a7612;
+    --hard: #b3122b;
+    --done-bg: rgba(154, 118, 18, .08);
+    --heat0: #ddd2bd;
+    --heat1: #e6a7a7;
+    --heat2: #c95660;
+    --heat3: #a3122a;
+    --rest-cell: #b5b0a5;
+    --sky1: #efe7d8;
+    --sky2: #e8cdb4;
+    --sun: #b3122b;
+    --sun-glow: #e0705f;
+    --mtn-far: #c9bfae;
+    --mtn-mid: #a3998a;
+    --ground: #3a342d;
+    --figure: #171411;
+    --mist: #d9c4ad;
+    --ember: #b3122b;
+    --shadow: 0 1px 0 rgba(0, 0, 0, .04), 0 14px 28px -18px rgba(60, 40, 20, .35);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background-color: var(--bg);
+    background-image: radial-gradient(1100px 520px at 50% -220px, var(--bg-glow), transparent 70%), var(--noise);
+    background-attachment: fixed;
+    color: var(--ink);
+    font: 15px/1.55 var(--font);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  input, select, textarea { font: inherit; color: var(--ink); }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 18px 18px 90px; position: relative; z-index: 1; }
+  #app > * + * { margin-top: 16px; }
+
+  /* ---------- Floating embers ---------- */
+  #embers { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .ember {
+    position: absolute; bottom: -12px; width: 3px; height: 3px; border-radius: 50%;
+    background: var(--ember); box-shadow: 0 0 6px 2px color-mix(in srgb, var(--ember) 55%, transparent);
+    animation: rise linear infinite;
+  }
+  @keyframes rise {
+    0% { transform: translate(0, 0); opacity: 0; }
+    10% { opacity: 1; }
+    50% { transform: translate(24px, -55vh); }
+    85% { opacity: .8; }
+    100% { transform: translate(-16px, -112vh); opacity: 0; }
+  }
+
+  /* ---------- Header + navigation ---------- */
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 8px; background: var(--accent); color: #fff;
+    display: grid; place-items: center; box-shadow: 0 6px 16px -6px var(--accent);
+  }
+  .brand-name { font-family: var(--font-head); font-weight: 700; font-size: 22px; letter-spacing: .22em; line-height: 1.05; }
+  .brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+  nav {
+    display: flex; gap: 2px; padding: 5px; border-radius: 12px;
+    background: color-mix(in srgb, var(--card) 88%, transparent); backdrop-filter: blur(10px);
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+  }
+  nav button {
+    border: 0; background: transparent; padding: 7px 12px; border-radius: 8px;
+    color: var(--muted); font-family: var(--font-head); font-weight: 500; font-size: 14px;
+    letter-spacing: .08em; text-transform: uppercase; display: flex; align-items: center; gap: 7px;
+    transition: color .15s, background .15s;
+  }
+  nav button:hover { color: var(--ink); }
+  nav button.active { background: var(--accent); color: var(--accent-ink); }
+  @media (max-width: 840px) {
+    nav button { padding: 7px 10px; }
+    nav button .label { display: none; }
+  }
+  @media (max-width: 680px) {
+    header { margin-bottom: 14px; }
+    nav {
+      position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 40;
+      display: grid; grid-template-columns: repeat(6, 1fr); border-radius: 14px;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    }
+    nav button { flex-direction: column; gap: 2px; padding: 7px 2px 6px; font-size: 10.5px; letter-spacing: .06em; }
+    nav button .label { display: block; }
+    .wrap { padding: 14px 12px 112px; }
+  }
+
+  /* ---------- Generic ---------- */
+  .card {
+    background: linear-gradient(180deg, var(--card-hi), var(--card));
+    border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 20px; position: relative;
+  }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  .center { text-align: center; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .wrap-row { flex-wrap: wrap; }
+  .grow { flex: 1; min-width: 0; }
+  .wrap-row > .grow { min-width: 210px; }
+  h1, h2, h3 { margin: 0; line-height: 1.2; font-family: var(--font-head); font-weight: 600; letter-spacing: .03em; }
+  h1 { font-size: 28px; text-transform: uppercase; }
+  h2 { font-size: 20px; text-transform: uppercase; }
+  h3 { font-size: 16px; text-transform: uppercase; letter-spacing: .06em; }
+  p { margin: 0; }
+  .section-title { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .section-title .hint { color: var(--muted); font-size: 13px; }
+
+  .btn {
+    border: 1px solid var(--line-strong); background: var(--card-hi); padding: 7px 14px; border-radius: 8px;
+    font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+    text-decoration: none; white-space: nowrap; transition: transform .1s, border-color .15s, background .15s;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn:active { transform: scale(.97); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.primary:hover { background: var(--accent-strong); }
+  .btn.gold { background: var(--gold); border-color: var(--gold); color: #17130a; }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn.ghost:hover { color: var(--ink); border-color: var(--line); }
+  .btn.danger { color: var(--hard); }
+  .btn.sm { padding: 5px 11px; font-size: 13px; }
+  .btn.big { padding: 11px 22px; font-size: 15px; }
+  .input { border: 1px solid var(--line-strong); background: var(--card-hi); border-radius: 8px; padding: 8px 12px; outline: none; }
+  .input:focus { border-color: var(--accent); }
+
+  .chip {
+    display: inline-block; font-family: var(--font-head); font-size: 11.5px; font-weight: 600; letter-spacing: .08em;
+    text-transform: uppercase; padding: 2px 8px; border-radius: 5px;
+  }
+  .chip.E { color: var(--easy); background: color-mix(in srgb, var(--easy) 14%, transparent); }
+  .chip.M { color: var(--med); background: color-mix(in srgb, var(--med) 14%, transparent); }
+  .chip.H { color: var(--hard); background: color-mix(in srgb, var(--hard) 14%, transparent); }
+  .tag { font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 1px 7px; border-radius: 5px; border: 1px solid var(--line-strong); color: var(--muted); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 7px;
+    font-size: 13px; font-weight: 600; background: color-mix(in srgb, var(--card) 72%, transparent);
+    border: 1px solid var(--line-strong); backdrop-filter: blur(6px);
+  }
+
+  .page-head { display: flex; align-items: center; gap: 14px; padding: 2px 2px 0; }
+  .seal-icon {
+    flex: none; width: 46px; height: 46px; display: grid; place-items: center; color: var(--accent);
+    border: 2px solid var(--accent); border-radius: 6px; outline: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    outline-offset: 3px; background: var(--accent-soft);
+  }
+  .seal-icon.sm { width: 38px; height: 38px; outline-offset: 2px; }
+
+  /* ---------- Crests (avatars) ---------- */
+  .crest { display: block; flex: none; overflow: visible; }
+  .crest .ring { stroke: #c9a227; }
+  .crest-victory .ring { stroke: #e0283f; }
+  .crest-victory { filter: drop-shadow(0 0 12px rgba(224, 40, 63, .55)); }
+  .crest-resting { filter: grayscale(.85) brightness(.75); }
+
+  /* ---------- Today: samurai banner ---------- */
+  .hero { padding: 0; overflow: hidden; background: var(--sky1); border-color: var(--line-strong); }
+  .hero::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, var(--accent), transparent 75%); z-index: 2; }
+  .scene { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: auto; display: block; }
+  .scene .sky-top { stop-color: var(--sky1); }
+  .scene .sky-bottom { stop-color: var(--sky2); }
+  .scene .glow-in { stop-color: var(--sun-glow); stop-opacity: .45; }
+  .scene .glow-out { stop-color: var(--sun-glow); stop-opacity: 0; }
+  .scene .sun { fill: var(--sun); }
+  .scene .mist { fill: var(--mist); }
+  .scene .mtn-far { fill: var(--mtn-far); }
+  .scene .mtn-mid { fill: var(--mtn-mid); }
+  .scene .ground { fill: var(--ground); }
+  .scene .figure { fill: var(--figure); }
+  .scene .figure-line { stroke: var(--figure); fill: none; stroke-linecap: round; }
+  .hero-content { position: relative; display: flex; align-items: center; gap: 22px; padding: 28px 26px 64px; flex-wrap: wrap; }
+  .hero-text { flex: 1; min-width: 230px; max-width: 560px; }
+  .eyebrow { font-family: var(--font-head); font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+  .hero-text h1 { margin-top: 4px; }
+  .sensei {
+    margin: 10px 0 0; padding: 7px 14px; border-left: 3px solid var(--accent);
+    background: linear-gradient(90deg, var(--accent-soft), transparent); font-weight: 600; font-style: italic;
+  }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .tally-pill { padding: 3px 12px 3px 8px; gap: 8px; }
+  .tally-pill svg { display: block; }
+  @media (max-width: 680px) {
+    .hero-content { gap: 14px; padding: 22px 18px 58px; }
+    .hero-crest .crest { width: 70px; height: 70px; }
+    .hero-text { min-width: 190px; }
+    h1 { font-size: 23px; }
+  }
+
+  /* ---------- Problem cards ---------- */
+  .problem {
+    display: flex; gap: 14px; align-items: flex-start; padding: 16px 112px 16px 16px;
+    border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--card-hi) 70%, transparent);
+    position: relative; overflow: hidden; transition: background .3s;
+  }
+  .problem + .problem { margin-top: 10px; }
+  .problem.plain { padding-right: 16px; }
+  .problem.done { background: var(--done-bg); border-color: color-mix(in srgb, var(--gold) 25%, var(--line)); }
+  .problem.done .ptitle { text-decoration: line-through; text-decoration-color: var(--accent); color: var(--muted); }
+  .problem.slashed::after {
+    content: ""; position: absolute; left: -10%; top: 50%; width: 120%; height: 2px;
+    background: linear-gradient(90deg, transparent, #ff2a45 20%, #fff 50%, #ff2a45 80%, transparent);
+    box-shadow: 0 0 12px #ff2a45; transform: rotate(-7deg) scaleX(0); transform-origin: left center;
+    animation: slash .55s ease-out forwards; pointer-events: none;
+  }
+  @keyframes slash {
+    0% { transform: rotate(-7deg) scaleX(0); opacity: 1; }
+    55% { transform: rotate(-7deg) scaleX(1); opacity: 1; }
+    100% { transform: rotate(-7deg) scaleX(1); opacity: 0; }
+  }
+  .check {
+    flex: none; width: 30px; height: 30px; border-radius: 7px; border: 2px dashed var(--muted);
+    background: transparent; display: grid; place-items: center; font-size: 15px; margin-top: 1px; opacity: .8;
+  }
+  .check:hover { border-color: var(--accent); border-style: solid; opacity: 1; }
+  .check.on { background: var(--accent); border: 2px solid var(--accent); opacity: 1; }
+  .pbody { flex: 1; min-width: 0; }
+  .ptitle { font-weight: 700; font-size: 16.5px; text-decoration: none; }
+  .ptitle:hover { color: var(--accent); }
+  .pmeta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 7px; }
+  .pactions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .note-preview { margin-top: 8px; font-size: 13px; color: var(--muted); white-space: pre-wrap; border-left: 2px solid var(--line-strong); padding-left: 10px; }
+  @media (max-width: 560px) { .problem { padding-right: 16px; padding-top: 44px; } }
+
+  /* Red seal stamp */
+  .seal {
+    position: absolute; top: 18px; right: 14px; padding: 4px 9px 3px; border: 2px solid var(--accent); border-radius: 4px;
+    outline: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px;
+    color: var(--accent); font-family: var(--font-head); font-weight: 600; font-size: 12px; letter-spacing: .2em; line-height: 1.2;
+    transform: rotate(-8deg); background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+  .seal.pop { animation: stamp .45s cubic-bezier(.2, 1.6, .4, 1) .25s both; }
+  .seal.inline { position: static; display: inline-block; font-size: 10px; padding: 2px 6px 1px; letter-spacing: .16em; outline-offset: 1.5px; }
+  @media (max-width: 560px) { .problem .seal { top: 12px; right: 12px; } }
+  @keyframes stamp {
+    from { transform: rotate(-8deg) scale(2.6); opacity: 0; }
+    to { transform: rotate(-8deg) scale(1); opacity: 1; }
+  }
+
+  .victory { text-align: center; border-color: color-mix(in srgb, var(--gold) 35%, var(--line)); background: linear-gradient(160deg, var(--gold-soft), var(--accent-soft)), var(--card); }
+  .victory > * + * { margin-top: 8px; }
+  .victory .crest { margin: 0 auto; }
+
+  .switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; font-size: 14px; font-weight: 600; }
+  .switch input { display: none; }
+  .switch .track { width: 38px; height: 22px; border-radius: 6px; background: var(--heat0); border: 1px solid var(--line-strong); position: relative; transition: background .2s; }
+  .switch .track::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 4px;
+    background: var(--ink); transition: transform .2s;
+  }
+  .switch input:checked + .track { background: var(--accent); border-color: var(--accent); }
+  .switch input:checked + .track::after { transform: translateX(16px); background: #fff; }
+
+  .tip { display: flex; gap: 14px; align-items: center; }
+
+  /* Clan strip on Today */
+  .clan-strip { display: flex; gap: 10px; flex-wrap: wrap; }
+  .clan-pill {
+    display: flex; align-items: center; gap: 9px; padding: 5px 14px 5px 6px; border-radius: 999px;
+    background: var(--card-hi); border: 1px solid var(--line-strong); text-decoration: none; font-size: 13.5px;
+  }
+  .clan-pill:hover { border-color: var(--accent); }
+
+  /* ---------- Path ---------- */
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .stat { padding: 16px 18px; }
+  .stat .label { font-size: 13px; color: var(--muted); }
+  .stat .n { font-family: var(--font-head); font-size: 30px; font-weight: 600; line-height: 1.25; letter-spacing: .02em; }
+  .stat .n small { font-family: var(--font); font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
+  .bar { height: 6px; border-radius: 3px; background: var(--heat0); overflow: hidden; margin-top: 10px; }
+  .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); border-radius: 3px; transition: width .4s; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .topic {
+    padding: 14px; border: 1px solid var(--line); border-radius: 10px; text-align: left; position: relative;
+    background: linear-gradient(180deg, var(--card-hi), var(--card)); min-height: 108px;
+  }
+  .topic:hover { border-color: var(--accent); }
+  .topic.current { border: 2px solid var(--accent); padding: 13px; box-shadow: 0 0 0 4px var(--accent-soft); }
+  .topic.complete { background: var(--done-bg); border-color: color-mix(in srgb, var(--gold) 30%, var(--line)); }
+  .topic .stage { display: block; font-family: var(--font-head); font-size: 11.5px; letter-spacing: .16em; color: var(--accent); margin-bottom: 6px; text-transform: uppercase; }
+  .topic h3 { text-transform: none; letter-spacing: .02em; font-size: 16.5px; }
+  .topic .seal { top: 12px; right: 10px; font-size: 9.5px; padding: 2px 5px 1px; letter-spacing: .14em; }
+  .topic .here { position: absolute; top: -18px; right: 10px; }
+
+  /* ---------- Problems list ---------- */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filters #fSearch { flex: 1 1 100%; }
+  .filters select { flex: 1 1 150px; }
+  .groups > * + * { margin-top: 10px; }
+  details.group { border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(180deg, var(--card-hi), var(--card)); overflow: hidden; }
+  details.group summary { list-style: none; cursor: pointer; padding: 13px 16px; display: flex; align-items: center; gap: 10px; font-family: var(--font-head); font-weight: 500; font-size: 16px; letter-spacing: .04em; }
+  details.group summary::-webkit-details-marker { display: none; }
+  details.group summary .caret { transition: transform .2s; color: var(--accent); font-size: 11px; }
+  details.group[open] summary .caret { transform: rotate(90deg); }
+  .qrow { display: flex; align-items: center; gap: 12px; padding: 9px 16px; border-top: 1px solid var(--line); }
+  .qrow .check { width: 26px; height: 26px; margin: 0; font-size: 12px; border-radius: 6px; }
+  .qrow .t { flex: 1; min-width: 0; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .qrow .t:hover { color: var(--accent); }
+  .qrow.solved .t { color: var(--muted); }
+  .qrow .num { color: var(--muted); font-size: 12px; width: 38px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-width: 560px) { .qrow .tags { display: none; } }
+
+  /* ---------- Stats ---------- */
+  .heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 14px); grid-auto-columns: 14px; justify-content: start; gap: 4px; overflow-x: auto; padding: 2px 2px 6px; }
+  .heat i { width: 14px; height: 14px; border-radius: 3px; background: var(--heat0); }
+  .heat i.l1 { background: var(--heat1); }
+  .heat i.l2 { background: var(--heat2); }
+  .heat i.l3 { background: var(--heat3); }
+  .heat i.rest { background: var(--rest-cell); }
+  .heat i.future { background: transparent; }
+  .heat i.today { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .legend { display: flex; gap: 4px; align-items: center; }
+  .legend i { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+  .dbar { display: grid; grid-template-columns: 80px 1fr 64px; gap: 10px; align-items: center; }
+  .dbar + .dbar { margin-top: 10px; }
+
+  /* ---------- Clan ---------- */
+  .profile { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .profile > .grow, .member-top > .grow { min-width: 190px; }
+  .code-box { text-align: center; padding: 10px 18px; border: 1px dashed var(--accent); border-radius: 10px; background: var(--accent-soft); }
+  .code { font-family: var(--font-head); font-weight: 600; font-size: 26px; letter-spacing: .2em; margin: 0 0 6px; }
+  @media (max-width: 560px) { .code-box { width: 100%; } }
+  .member-top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .progress-box { text-align: center; padding: 10px 16px 8px; border-radius: 10px; background: color-mix(in srgb, var(--bg) 55%, transparent); border: 1px solid var(--line); }
+  .progress-box .count { font-weight: 700; font-size: 13px; margin-top: 4px; }
+  .mini-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 16px; }
+  .mini-stats > div { background: color-mix(in srgb, var(--bg) 55%, transparent); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .mini-stats b { display: block; font-family: var(--font-head); font-size: 20px; font-weight: 600; letter-spacing: .02em; }
+  .mini-stats span { font-size: 12px; color: var(--muted); }
+  .week { display: flex; gap: 4px; margin-top: 14px; align-items: center; flex-wrap: wrap; }
+  .week i { width: 16px; height: 16px; border-radius: 3px; background: var(--heat0); }
+  .week i.on { background: var(--heat2); }
+  .week i.rest { background: var(--rest-cell); }
+  .cries { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .cry {
+    border: 1px solid var(--line-strong); background: var(--card-hi); border-radius: 8px; padding: 7px 14px 7px 10px;
+    display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13.5px; transition: transform .12s, border-color .15s;
+  }
+  .cry:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .cry .e { font-size: 17px; }
+  .empty { text-align: center; padding: 28px 20px; }
+  .empty > * + * { margin-top: 10px; }
+  .pair { display: flex; justify-content: center; align-items: center; gap: 10px; }
+
+  /* ---------- Modal, toast, war-cry popup ---------- */
+  .backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; backdrop-filter: blur(3px); }
+  .backdrop.open { display: flex; }
+  .modal { width: 100%; max-width: 480px; border-color: var(--line-strong); }
+  .modal::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, var(--accent), transparent 75%); border-radius: var(--radius) var(--radius) 0 0; }
+  .modal > * + * { margin-top: 14px; }
+  .conf { display: grid; gap: 8px; }
+  .conf button { text-align: left; border: 1px solid var(--line-strong); background: var(--card-hi); border-radius: 10px; padding: 11px 14px; display: flex; gap: 12px; align-items: center; }
+  .conf button:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .conf .em { font-size: 24px; }
+  .conf b { display: block; }
+  textarea { width: 100%; min-height: 90px; resize: vertical; border: 1px solid var(--line-strong); background: var(--card-hi); border-radius: 10px; padding: 10px 12px; outline: none; }
+  textarea:focus { border-color: var(--accent); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 14px;
+    opacity: 0; transition: all .25s; pointer-events: none; z-index: 60; max-width: 92vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (max-width: 680px) { .toast { bottom: 104px; } }
+  .cry-pop {
+    position: fixed; left: 50%; top: 18px; transform: translateX(-50%) translateY(-150%); z-index: 70;
+    display: flex; align-items: center; gap: 12px; padding: 10px 20px 10px 10px; border-radius: 12px;
+    background: var(--card-hi); border: 1px solid var(--accent); box-shadow: var(--shadow), 0 0 24px -6px var(--accent);
+    transition: transform .4s cubic-bezier(.2, 1.4, .4, 1); cursor: pointer; max-width: 94vw;
+  }
+  .cry-pop:not(.show) { visibility: hidden; }
+  .cry-pop.show { transform: translateX(-50%) translateY(0); }
+  .cry-pop .msg { font-family: var(--font-head); font-weight: 600; font-size: 19px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+
+  /* ---------- Settings ---------- */
+  .settings .item { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .settings .item:last-child { padding-bottom: 0; }
+  .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: var(--card-hi); padding: 6px 13px; font-weight: 600; font-size: 14px; }
+  .seg button + button { border-left: 1px solid var(--line-strong); }
+  .seg button.on { background: var(--accent); color: var(--accent-ink); }
+  .crest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; width: 100%; }
+  .crest-grid button { border: 1px solid var(--line-strong); background: var(--card-hi); border-radius: 10px; padding: 10px 4px 8px; display: grid; justify-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; }
+  .crest-grid button:hover { border-color: var(--accent); }
+  .crest-grid button.on { border-color: var(--accent); background: var(--accent-soft); }
+
+  .hidden { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .ember, .seal.pop, .problem.slashed::after { animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="embers"></div>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="logo" id="logo"></span>
+      <div><div class="brand-name">DOJO</div><div class="brand-sub">DSA training</div></div>
+    </div>
+    <nav id="nav"></nav>
+  </header>
+  <main id="app"></main>
+</div>
+
+<div class="backdrop" id="backdrop"><div class="card modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<div class="cry-pop" id="cryPop"></div>
+<input type="file" id="importFile" accept="application/json" class="hidden">
+
+<script>
+"use strict";
+
+/* ==================================================================
+   Problem data: topic|leetcode number|title|difficulty (E/M/H).
+   Problems in both lists are merged by number (solve once, counts twice).
+=================================================================== */
+const TOPICS = [
+  ["arr", "Arrays & Hashing"],
+  ["tp", "Two Pointers"],
+  ["sw", "Sliding Window"],
+  ["stack", "Stack & Queue"],
+  ["bs", "Binary Search"],
+  ["ll", "Linked List"],
+  ["tree", "Trees"],
+  ["trie", "Tries"],
+  ["heap", "Heap / Priority Queue"],
+  ["bt", "Backtracking"],
+  ["graph", "Graphs"],
+  ["agraph", "Advanced Graphs"],
+  ["dp1", "1-D Dynamic Programming"],
+  ["dp2", "2-D Dynamic Programming"],
+  ["greedy", "Greedy"],
+  ["intv", "Intervals"],
+  ["math", "Math & Geometry"],
+  ["bit", "Bit Manipulation"],
+];
+
+const NEETCODE_150 = `
+arr|217|Contains Duplicate|E
+arr|242|Valid Anagram|E
+arr|1|Two Sum|E
+arr|49|Group Anagrams|M
+arr|347|Top K Frequent Elements|M
+arr|271|Encode and Decode Strings|M
+arr|238|Product of Array Except Self|M
+arr|36|Valid Sudoku|M
+arr|128|Longest Consecutive Sequence|M
+tp|125|Valid Palindrome|E
+tp|167|Two Sum II - Input Array Is Sorted|M
+tp|15|3Sum|M
+tp|11|Container With Most Water|M
+tp|42|Trapping Rain Water|H
+sw|121|Best Time to Buy and Sell Stock|E
+sw|3|Longest Substring Without Repeating Characters|M
+sw|424|Longest Repeating Character Replacement|M
+sw|567|Permutation in String|M
+sw|76|Minimum Window Substring|H
+sw|239|Sliding Window Maximum|H
+stack|20|Valid Parentheses|E
+stack|155|Min Stack|M
+stack|150|Evaluate Reverse Polish Notation|M
+stack|22|Generate Parentheses|M
+stack|739|Daily Temperatures|M
+stack|853|Car Fleet|M
+stack|84|Largest Rectangle in Histogram|H
+bs|704|Binary Search|E
+bs|74|Search a 2D Matrix|M
+bs|875|Koko Eating Bananas|M
+bs|153|Find Minimum in Rotated Sorted Array|M
+bs|33|Search in Rotated Sorted Array|M
+bs|981|Time Based Key-Value Store|M
+bs|4|Median of Two Sorted Arrays|H
+ll|206|Reverse Linked List|E
+ll|21|Merge Two Sorted Lists|E
+ll|141|Linked List Cycle|E
+ll|143|Reorder List|M
+ll|19|Remove Nth Node From End of List|M
+ll|138|Copy List with Random Pointer|M
+ll|2|Add Two Numbers|M
+ll|287|Find the Duplicate Number|M
+ll|146|LRU Cache|M
+ll|23|Merge k Sorted Lists|H
+ll|25|Reverse Nodes in k-Group|H
+tree|226|Invert Binary Tree|E
+tree|104|Maximum Depth of Binary Tree|E
+tree|543|Diameter of Binary Tree|E
+tree|110|Balanced Binary Tree|E
+tree|100|Same Tree|E
+tree|572|Subtree of Another Tree|E
+tree|235|Lowest Common Ancestor of a Binary Search Tree|M
+tree|102|Binary Tree Level Order Traversal|M
+tree|199|Binary Tree Right Side View|M
+tree|1448|Count Good Nodes in Binary Tree|M
+tree|98|Validate Binary Search Tree|M
+tree|230|Kth Smallest Element in a BST|M
+tree|105|Construct Binary Tree from Preorder and Inorder Traversal|M
+tree|124|Binary Tree Maximum Path Sum|H
+tree|297|Serialize and Deserialize Binary Tree|H
+trie|208|Implement Trie (Prefix Tree)|M
+trie|211|Design Add and Search Words Data Structure|M
+trie|212|Word Search II|H
+heap|703|Kth Largest Element in a Stream|E
+heap|1046|Last Stone Weight|E
+heap|973|K Closest Points to Origin|M
+heap|215|Kth Largest Element in an Array|M
+heap|621|Task Scheduler|M
+heap|355|Design Twitter|M
+heap|295|Find Median from Data Stream|H
+bt|78|Subsets|M
+bt|39|Combination Sum|M
+bt|40|Combination Sum II|M
+bt|46|Permutations|M
+bt|90|Subsets II|M
+bt|79|Word Search|M
+bt|131|Palindrome Partitioning|M
+bt|17|Letter Combinations of a Phone Number|M
+bt|51|N-Queens|H
+graph|200|Number of Islands|M
+graph|695|Max Area of Island|M
+graph|133|Clone Graph|M
+graph|286|Walls and Gates|M
+graph|994|Rotting Oranges|M
+graph|417|Pacific Atlantic Water Flow|M
+graph|130|Surrounded Regions|M
+graph|207|Course Schedule|M
+graph|210|Course Schedule II|M
+graph|261|Graph Valid Tree|M
+graph|323|Number of Connected Components in an Undirected Graph|M
+graph|684|Redundant Connection|M
+graph|127|Word Ladder|H
+agraph|743|Network Delay Time|M
+agraph|332|Reconstruct Itinerary|H
+agraph|1584|Min Cost to Connect All Points|M
+agraph|778|Swim in Rising Water|H
+agraph|269|Alien Dictionary|H
+agraph|787|Cheapest Flights Within K Stops|M
+dp1|70|Climbing Stairs|E
+dp1|746|Min Cost Climbing Stairs|E
+dp1|198|House Robber|M
+dp1|213|House Robber II|M
+dp1|5|Longest Palindromic Substring|M
+dp1|647|Palindromic Substrings|M
+dp1|91|Decode Ways|M
+dp1|322|Coin Change|M
+dp1|152|Maximum Product Subarray|M
+dp1|139|Word Break|M
+dp1|300|Longest Increasing Subsequence|M
+dp1|416|Partition Equal Subset Sum|M
+dp2|62|Unique Paths|M
+dp2|1143|Longest Common Subsequence|M
+dp2|309|Best Time to Buy and Sell Stock with Cooldown|M
+dp2|518|Coin Change II|M
+dp2|494|Target Sum|M
+dp2|97|Interleaving String|M
+dp2|329|Longest Increasing Path in a Matrix|H
+dp2|115|Distinct Subsequences|H
+dp2|72|Edit Distance|M
+dp2|312|Burst Balloons|H
+dp2|10|Regular Expression Matching|H
+greedy|53|Maximum Subarray|M
+greedy|55|Jump Game|M
+greedy|45|Jump Game II|M
+greedy|134|Gas Station|M
+greedy|846|Hand of Straights|M
+greedy|1899|Merge Triplets to Form Target Triplet|M
+greedy|763|Partition Labels|M
+greedy|678|Valid Parenthesis String|M
+intv|57|Insert Interval|M
+intv|56|Merge Intervals|M
+intv|435|Non-overlapping Intervals|M
+intv|252|Meeting Rooms|E
+intv|253|Meeting Rooms II|M
+intv|1851|Minimum Interval to Include Each Query|H
+math|48|Rotate Image|M
+math|54|Spiral Matrix|M
+math|73|Set Matrix Zeroes|M
+math|202|Happy Number|E
+math|66|Plus One|E
+math|50|Pow(x, n)|M
+math|43|Multiply Strings|M
+math|2013|Detect Squares|M
+bit|136|Single Number|E
+bit|191|Number of 1 Bits|E
+bit|338|Counting Bits|E
+bit|190|Reverse Bits|E
+bit|268|Missing Number|E
+bit|371|Sum of Two Integers|M
+bit|7|Reverse Integer|M
+`;
+
+const LEETCODE_75 = `
+arr|1768|Merge Strings Alternately|E
+arr|1071|Greatest Common Divisor of Strings|E
+arr|1431|Kids With the Greatest Number of Candies|E
+arr|605|Can Place Flowers|E
+arr|345|Reverse Vowels of a String|E
+arr|151|Reverse Words in a String|M
+arr|238|Product of Array Except Self|M
+arr|334|Increasing Triplet Subsequence|M
+arr|443|String Compression|M
+tp|283|Move Zeroes|E
+tp|392|Is Subsequence|E
+tp|11|Container With Most Water|M
+tp|1679|Max Number of K-Sum Pairs|M
+sw|643|Maximum Average Subarray I|E
+sw|1456|Maximum Number of Vowels in a Substring of Given Length|M
+sw|1004|Max Consecutive Ones III|M
+sw|1493|Longest Subarray of 1's After Deleting One Element|M
+arr|1732|Find the Highest Altitude|E
+arr|724|Find Pivot Index|E
+arr|2215|Find the Difference of Two Arrays|E
+arr|1207|Unique Number of Occurrences|E
+arr|1657|Determine if Two Strings Are Close|M
+arr|2352|Equal Row and Column Pairs|M
+stack|2390|Removing Stars From a String|M
+stack|735|Asteroid Collision|M
+stack|394|Decode String|M
+stack|933|Number of Recent Calls|E
+stack|649|Dota2 Senate|M
+ll|2095|Delete the Middle Node of a Linked List|M
+ll|328|Odd Even Linked List|M
+ll|206|Reverse Linked List|E
+ll|2130|Maximum Twin Sum of a Linked List|M
+tree|104|Maximum Depth of Binary Tree|E
+tree|872|Leaf-Similar Trees|E
+tree|1448|Count Good Nodes in Binary Tree|M
+tree|437|Path Sum III|M
+tree|1372|Longest ZigZag Path in a Binary Tree|M
+tree|236|Lowest Common Ancestor of a Binary Tree|M
+tree|199|Binary Tree Right Side View|M
+tree|1161|Maximum Level Sum of a Binary Tree|M
+tree|700|Search in a Binary Search Tree|E
+tree|450|Delete Node in a BST|M
+graph|841|Keys and Rooms|M
+graph|547|Number of Provinces|M
+graph|1466|Reorder Routes to Make All Paths Lead to the City Zero|M
+graph|399|Evaluate Division|M
+graph|1926|Nearest Exit from Entrance in Maze|M
+graph|994|Rotting Oranges|M
+heap|215|Kth Largest Element in an Array|M
+heap|2336|Smallest Number in Infinite Set|M
+heap|2542|Maximum Subsequence Score|M
+heap|2462|Total Cost to Hire K Workers|M
+bs|374|Guess Number Higher or Lower|E
+bs|2300|Successful Pairs of Spells and Potions|M
+bs|162|Find Peak Element|M
+bs|875|Koko Eating Bananas|M
+bt|17|Letter Combinations of a Phone Number|M
+bt|216|Combination Sum III|M
+dp1|1137|N-th Tribonacci Number|E
+dp1|746|Min Cost Climbing Stairs|E
+dp1|198|House Robber|M
+dp1|790|Domino and Tromino Tiling|M
+dp2|62|Unique Paths|M
+dp2|1143|Longest Common Subsequence|M
+dp2|714|Best Time to Buy and Sell Stock with Transaction Fee|M
+dp2|72|Edit Distance|M
+bit|338|Counting Bits|E
+bit|136|Single Number|E
+bit|1318|Minimum Flips to Make a OR b Equal to c|M
+trie|208|Implement Trie (Prefix Tree)|M
+trie|1268|Search Suggestions System|M
+intv|435|Non-overlapping Intervals|M
+intv|452|Minimum Number of Arrows to Burst Balloons|M
+stack|739|Daily Temperatures|M
+stack|901|Online Stock Span|M
+`;
+
+// LeetCode Premium problems -> free versions on NeetCode
+const PREMIUM_ALT = {
+  271: "string-encode-and-decode",
+  286: "islands-and-treasure",
+  261: "valid-tree",
+  323: "count-connected-components",
+  269: "foreign-dictionary",
+  252: "meeting-schedule",
+  253: "meeting-schedule-ii",
+};
+
+const DIFF_NAME = { E: "Easy", M: "Medium", H: "Hard" };
+const DIFF_RANK = { E: 0, M: 1, H: 2 };
+const TOPIC_NAME = Object.fromEntries(TOPICS);
+const TOPIC_INDEX = Object.fromEntries(TOPICS.map(([key], i) => [key, i]));
+
+const Q = {};
+const ORDER = [];
+
+function loadList(text, listKey) {
+  for (const raw of text.trim().split("\n")) {
+    const [topic, num, title, d] = raw.split("|");
+    if (Q[num]) {
+      if (!Q[num].lists.includes(listKey)) {
+        Q[num].lists.push(listKey);
+      }
+      continue;
+    }
+    Q[num] = { id: num, num: Number(num), title, d, topic, lists: [listKey], idx: ORDER.length };
+    ORDER.push(num);
+  }
+}
+loadList(NEETCODE_150, "NC");
+loadList(LEETCODE_75, "LC");
+
+function slugify(title) {
+  return title
+    .toLowerCase()
+    .replace(/'/g, "")
+    .replace(/[^a-z0-9 -]/g, "")
+    .trim()
+    .replace(/[\s-]+/g, "-");
+}
+function problemUrl(q) {
+  if (PREMIUM_ALT[q.num]) {
+    return "https://neetcode.io/problems/" + PREMIUM_ALT[q.num];
+  }
+  return "https://leetcode.com/problems/" + slugify(q.title) + "/";
+}
+function videoUrl(q) {
+  return "https://www.youtube.com/results?search_query=" + encodeURIComponent("neetcode " + q.title);
+}
+
+/* ==================================================================
+   Dates (local calendar days, YYYY-MM-DD)
+=================================================================== */
+function dateKey(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+function parseKey(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+function addDays(key, n) {
+  const d = parseKey(key);
+  d.setDate(d.getDate() + n);
+  return dateKey(d);
+}
+function daysBetween(a, b) {
+  const [y1, m1, d1] = a.split("-").map(Number);
+  const [y2, m2, d2] = b.split("-").map(Number);
+  return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
+}
+function today() {
+  return dateKey();
+}
+function prettyDate(key, opts = { weekday: "short", month: "short", day: "numeric" }) {
+  return parseKey(key).toLocaleDateString("en-US", opts);
+}
+function ago(ms) {
+  ms = Number(ms);
+  if (!ms) return "a while ago";
+  const s = (Date.now() - ms) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s / 60) + " min ago";
+  if (s < 86400) return Math.floor(s / 3600) + "h ago";
+  return Math.floor(s / 86400) + "d ago";
+}
+
+/* ==================================================================
+   State (localStorage, synced to Firebase when signed in)
+=================================================================== */
+const STORE_KEY = "steady-dsa-tracker-v1";
+
+function freshState() {
+  return {
+    version: 3,
+    updatedAt: 0,
+    profile: { name: "", char: "helmet" },
+    settings: { goal: 3, order: "blended", theme: "dark", maxHard: 1, petals: "on", startDate: today() },
+    solved: {},
+    notes: {},
+    plans: {},
+    rest: {},
+    deferred: {},
+    reviews: {},
+  };
+}
+function normalizeState(parsed) {
+  const base = freshState();
+  const state = {
+    ...base,
+    ...parsed,
+    profile: { ...base.profile, ...(parsed.profile || {}) },
+    settings: { ...base.settings, ...(parsed.settings || {}) },
+  };
+  // Older saves defaulted to "match system"; switch them to the dark theme once.
+  if ((parsed.version || 1) < 3) {
+    if (state.settings.theme === "auto") {
+      state.settings.theme = "dark";
+    }
+    state.version = 3;
+  }
+  return state;
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    return raw ? normalizeState(JSON.parse(raw)) : freshState();
+  } catch (err) {
+    console.error(err);
+    return freshState();
+  }
+}
+function isEmptyState(state) {
+  return !Object.keys(state.solved).length
+    && !Object.keys(state.notes).length
+    && !Object.keys(state.rest).length
+    && !Object.keys(state.reviews).length;
+}
+
+let S = loadState();
+
+// touch = a real user change (wins in cloud sync). Auto-generated plans don't touch.
+function save(touch = true) {
+  if (touch) {
+    S.updatedAt = Date.now();
+  }
+  localStorage.setItem(STORE_KEY, JSON.stringify(S));
+  if (touch) {
+    cloudSchedulePush();
+  } else {
+    cloudSchedulePublish();
+  }
+}
+
+/* ==================================================================
+   Planning
+=================================================================== */
+function sortKey(q) {
+  const order = S.settings.order;
+  let listPriority = 0;
+  if (order === "nc") {
+    listPriority = q.lists.includes("NC") ? 0 : 1;
+  } else if (order === "lc") {
+    listPriority = q.lists.includes("LC") ? 0 : 1;
+  }
+  return [listPriority, TOPIC_INDEX[q.topic], DIFF_RANK[q.d], q.idx];
+}
+function compareProblems(a, b) {
+  const ka = sortKey(a);
+  const kb = sortKey(b);
+  for (let i = 0; i < ka.length; i++) {
+    if (ka[i] !== kb[i]) {
+      return ka[i] - kb[i];
+    }
+  }
+  return 0;
+}
+function unsolvedQueue() {
+  return ORDER.map(id => Q[id]).filter(q => !S.solved[q.id]).sort(compareProblems);
+}
+
+function pickProblems(n, low, existing) {
+  const t = today();
+  const picks = [];
+  const maxHard = low ? 0 : S.settings.maxHard;
+  let hardCount = existing.filter(id => Q[id].d === "H").length;
+  const queue = unsolvedQueue().filter(q => !existing.includes(q.id));
+
+  const tryPick = allowDeferred => {
+    for (const q of queue) {
+      if (picks.length >= n) {
+        return;
+      }
+      if (picks.includes(q.id)) {
+        continue;
+      }
+      if (!allowDeferred && S.deferred[q.id] && S.deferred[q.id] > t) {
+        continue;
+      }
+      if (q.d === "H") {
+        if (hardCount >= maxHard) {
+          continue;
+        }
+        hardCount++;
+      }
+      picks.push(q.id);
+    }
+  };
+  tryPick(false);
+  if (picks.length < n) {
+    tryPick(true);
+  }
+  return picks;
+}
+
+function byDifficulty(ids) {
+  return ids.slice().sort((a, b) => DIFF_RANK[Q[a].d] - DIFF_RANK[Q[b].d]);
+}
+function dailyTarget(low) {
+  return low ? 2 : S.settings.goal;
+}
+
+// Unfinished problems are never carried over as backlog: they just return to the path.
+function todaysPlan() {
+  const t = today();
+  if (!S.plans[t]) {
+    S.plans[t] = { ids: byDifficulty(pickProblems(dailyTarget(false), false, [])), low: false };
+    save(false);
+  }
+  return S.plans[t];
+}
+function rebuildTodayUnsolved() {
+  const plan = todaysPlan();
+  const done = plan.ids.filter(id => S.solved[id]);
+  const need = Math.max(0, dailyTarget(plan.low) - done.length);
+  plan.ids = done.concat(byDifficulty(pickProblems(need, plan.low, done)));
+  save();
+}
+
+const REVIEW_STEPS = [1, 3, 7, 21, 60];
+
+function markSolved(id, conf) {
+  const startStage = conf === 3 ? 2 : conf === 2 ? 1 : 0;
+  S.solved[id] = { date: today(), conf, stage: startStage, next: addDays(today(), REVIEW_STEPS[startStage]) };
+  delete S.deferred[id];
+  save();
+}
+function unmarkSolved(id) {
+  delete S.solved[id];
+  save();
+}
+function reviewsDue() {
+  const t = today();
+  const planIds = todaysPlan().ids;
+  return Object.entries(S.solved)
+    .filter(([id, s]) => s.next && s.next <= t && s.date !== t && !planIds.includes(id))
+    .sort((a, b) => (a[1].next < b[1].next ? -1 : 1))
+    .map(([id]) => id);
+}
+function doReview(id, remembered) {
+  const s = S.solved[id];
+  if (remembered) {
+    s.stage += 1;
+    s.next = s.stage < REVIEW_STEPS.length ? addDays(today(), REVIEW_STEPS[s.stage]) : null;
+  } else {
+    s.stage = 0;
+    s.next = addDays(today(), REVIEW_STEPS[0]);
+  }
+  const t = today();
+  S.reviews[t] = (S.reviews[t] || 0) + 1;
+  save();
+}
+
+/* ==================================================================
+   Stats
+=================================================================== */
+function solvedByDate() {
+  const map = {};
+  for (const s of Object.values(S.solved)) {
+    map[s.date] = (map[s.date] || 0) + 1;
+  }
+  return map;
+}
+function wasActive(key, byDate) {
+  return (byDate[key] || 0) > 0 || (S.reviews[key] || 0) > 0;
+}
+// Counts back from today; today doesn't break the streak until it's over.
+function streakFrom(isActive, maxDays = 1000) {
+  let day = today();
+  if (!isActive(day)) {
+    day = addDays(day, -1);
+  }
+  let n = 0;
+  while (isActive(day) && n < maxDays) {
+    n++;
+    day = addDays(day, -1);
+  }
+  return n;
+}
+function myActivityFn() {
+  const byDate = solvedByDate();
+  return d => wasActive(d, byDate) || !!S.rest[d];
+}
+function currentStreak() {
+  return streakFrom(myActivityFn());
+}
+function activeDaysThisWeek() {
+  const byDate = solvedByDate();
+  const t = today();
+  const weekday = (parseKey(t).getDay() + 6) % 7;
+  let count = 0;
+  for (let i = 0; i <= weekday; i++) {
+    if (wasActive(addDays(t, -i), byDate)) {
+      count++;
+    }
+  }
+  return { count, of: weekday + 1 };
+}
+function topicProgress(topicKey) {
+  const items = ORDER.map(id => Q[id]).filter(q => q.topic === topicKey);
+  return { solved: items.filter(q => S.solved[q.id]).length, total: items.length };
+}
+function currentTopic() {
+  const next = unsolvedQueue()[0];
+  return next ? next.topic : null;
+}
+function listProgress(listKey) {
+  const all = ORDER.filter(id => Q[id].lists.includes(listKey));
+  return { done: all.filter(id => S.solved[id]).length, total: all.length };
+}
+// Crest state: "victory" when today's set is done, "resting" on a rest day.
+function myState() {
+  const plan = todaysPlan();
+  if (S.rest[today()]) return "resting";
+  if (plan.ids.length && plan.ids.every(id => S.solved[id])) return "victory";
+  return "idle";
+}
+
+// What clan members can see (no notes, no problem history).
+function publicSummary() {
+  const t = today();
+  const plan = todaysPlan();
+  const byDate = solvedByDate();
+  const recent = {};
+  for (let i = 0; i < 60; i++) {
+    const d = addDays(t, -i);
+    const n = (byDate[d] || 0) + (S.reviews[d] || 0);
+    if (n) {
+      recent[d] = n;
+    }
+  }
+  const topic = currentTopic();
+  return {
+    name: S.profile.name || "Warrior",
+    char: S.profile.char,
+    goal: S.settings.goal,
+    today: {
+      date: t,
+      total: plan.ids.length,
+      done: plan.ids.filter(id => S.solved[id]).length,
+      low: !!plan.low,
+      rest: !!S.rest[t],
+    },
+    recent,
+    rest: Object.keys(S.rest).filter(d => daysBetween(d, t) < 60),
+    solved: Object.keys(S.solved).length,
+    lc: listProgress("LC").done,
+    nc: listProgress("NC").done,
+    topic: topic ? TOPIC_NAME[topic] : "All conquered",
+    lastActive: Date.now(),
+  };
+}
+
+/* ==================================================================
+   Icons, crests and the samurai banner (hand-drawn SVG)
+=================================================================== */
+const ICON_PATHS = {
+  today: '<path d="M5 19 19 5"/><path d="M15.5 5H19v3.5"/><path d="M8 13.5l2.5 2.5"/><path d="M3.5 20.5 6 18"/>',
+  path: '<path d="M3 5.5c3.5 1.2 14.5 1.2 18 0"/><path d="M5 9.5h14"/><path d="M7.5 6.3V21M16.5 6.3V21"/><path d="M12 6.6v2.9"/>',
+  all: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/>',
+  clan: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
+  stats: '<path d="M3 20.5h18"/><path d="M6.5 16.5v-5M12 16.5V6M17.5 16.5v-8"/>',
+  settings: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+};
+function icon(name, size = 20) {
+  return `<svg class="icon" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
+}
+const NAV_ITEMS = [
+  ["today", "Today"],
+  ["path", "Path"],
+  ["all", "Problems"],
+  ["clan", "Clan"],
+  ["stats", "Stats"],
+  ["settings", "Settings"],
+];
+function pageHead(iconName, title, subtitle) {
+  return `<div class="page-head"><span class="seal-icon">${icon(iconName, 24)}</span><div><h1>${title}</h1>${subtitle ? `<p class="muted">${subtitle}</p>` : ""}</div></div>`;
+}
+
+const BONE = "#ece6da";
+const CRIMSON = "#c8102e";
+const GOLD = "#c9a227";
+const STEEL = "#b9b4aa";
+const DARK = "#141417";
+
+function sunRays() {
+  let rays = "";
+  for (let k = 0; k < 8; k++) {
+    const a1 = (k * 45 - 90) * Math.PI / 180;
+    const a2 = a1 + 22.5 * Math.PI / 180;
+    const p1 = `${(50 + 40 * Math.cos(a1)).toFixed(1)} ${(50 + 40 * Math.sin(a1)).toFixed(1)}`;
+    const p2 = `${(50 + 40 * Math.cos(a2)).toFixed(1)} ${(50 + 40 * Math.sin(a2)).toFixed(1)}`;
+    rays += `<path d="M50 50 L${p1} L${p2} Z" fill="${CRIMSON}" opacity=".8"/>`;
+  }
+  return rays;
+}
+function stormCrest() {
+  const comma = "M50 20 A30 30 0 0 1 79.9 52.6 Q72 40 50 44 A12 12 0 0 1 50 20 Z";
+  return [0, 120, 240].map(r => `<path d="${comma}" fill="${CRIMSON}" transform="rotate(${r} 50 50)"/>`).join("")
+    + `<circle cx="50" cy="50" r="3.5" fill="${GOLD}"/>`;
+}
+function fanRibs() {
+  let ribs = "";
+  for (let k = 0; k <= 8; k++) {
+    const a = (-135 + k * 11.25) * Math.PI / 180;
+    ribs += `<path d="M50 74 L${(50 + 44 * Math.cos(a)).toFixed(1)} ${(74 + 44 * Math.sin(a)).toFixed(1)}"/>`;
+  }
+  return `<g stroke="${DARK}" stroke-width="1" opacity=".35">${ribs}</g>`;
+}
+
+const CRESTS = {
+  helmet: {
+    name: "War Helmet",
+    art: `<path d="M22 38 Q50 4 78 38 Q50 18 22 38 Z" fill="${GOLD}"/>
+      <path d="M47 37 L50 29 L53 37 Z" fill="${GOLD}"/>
+      <path d="M30 64 Q29 38 50 36 Q71 38 70 64 Z" fill="${CRIMSON}"/>
+      <path d="M45 37 Q50 35 55 37 L54 64 L46 64 Z" fill="#000" opacity=".2"/>
+      <path d="M24 64 H76 L84 78 H16 Z" fill="#8e0f23"/>
+      <path d="M21 70 H79 M18.5 74.5 H81.5" stroke="${DARK}" stroke-width="1.6"/>
+      <path d="M29 64 H71" stroke="${GOLD}" stroke-width="3.2" stroke-linecap="round"/>`,
+  },
+  demon: {
+    name: "Demon Mask",
+    art: `<path d="M31 34 L22 12 L39 27 Z" fill="${BONE}"/>
+      <path d="M69 34 L78 12 L61 27 Z" fill="${BONE}"/>
+      <path d="M28 40 Q28 26 50 25 Q72 26 72 40 L70 64 Q63 80 50 82 Q37 80 30 64 Z" fill="${CRIMSON}"/>
+      <path d="M33 44 L46 50 M67 44 L54 50" stroke="${DARK}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M35 51 L46 54 L37 57 Z M65 51 L54 54 L63 57 Z" fill="${GOLD}"/>
+      <path d="M37 66 Q50 72 63 66 L61 74 Q50 79 39 74 Z" fill="${DARK}"/>
+      <path d="M41 67 L43.5 73 L46 68.5 Z M54 68.5 L56.5 73 L59 67 Z" fill="${BONE}"/>`,
+  },
+  blades: {
+    name: "Twin Blades",
+    art: `<path d="M27 75 Q52 46 77 21" stroke="${BONE}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <path d="M73 75 Q48 46 23 21" stroke="${STEEL}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <path d="M19 84 L29 73 M81 84 L71 73" stroke="${CRIMSON}" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="29.5" cy="72.5" rx="7" ry="2.6" transform="rotate(43 29.5 72.5)" fill="${GOLD}"/>
+      <ellipse cx="70.5" cy="72.5" rx="7" ry="2.6" transform="rotate(-43 70.5 72.5)" fill="${GOLD}"/>`,
+  },
+  storm: { name: "Storm Crest", art: stormCrest() },
+  star: {
+    name: "Ninja Star",
+    art: `<path d="M50 12 L57 43 L88 50 L57 57 L50 88 L43 57 L12 50 L43 43 Z" fill="${STEEL}" transform="rotate(15 50 50)"/>
+      <path d="M50 30 L53 47 L70 50 L53 53 L50 70 L47 53 L30 50 L47 47 Z" fill="${CRIMSON}" opacity=".85" transform="rotate(15 50 50)"/>
+      <circle cx="50" cy="50" r="5.5" fill="${DARK}" stroke="${GOLD}" stroke-width="1.5"/>`,
+  },
+  sun: {
+    name: "Rising Sun",
+    art: `${sunRays()}<circle cx="50" cy="50" r="15" fill="${CRIMSON}"/><circle cx="50" cy="50" r="15" fill="none" stroke="${GOLD}" stroke-width="1.5"/>`,
+  },
+  gate: {
+    name: "Shrine Gate",
+    art: `<path d="M14 28 Q50 36 86 28 L84 35 Q50 42 16 35 Z" fill="${CRIMSON}"/>
+      <path d="M13 27 Q50 34 87 27" stroke="#000" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <rect x="22" y="45" width="56" height="5" fill="${CRIMSON}"/>
+      <rect x="30" y="35" width="7" height="47" fill="${CRIMSON}"/>
+      <rect x="63" y="35" width="7" height="47" fill="${CRIMSON}"/>
+      <rect x="47" y="38" width="6" height="8" fill="${CRIMSON}"/>
+      <path d="M22 83 H78" stroke="${GOLD}" stroke-width="1.6" opacity=".7"/>`,
+  },
+  fan: {
+    name: "War Fan",
+    art: `<path d="M50 74 L18.5 42.5 A44.5 44.5 0 0 1 81.5 42.5 Z" fill="${BONE}"/>
+      <path d="M50 74 L36 60 A20 20 0 0 1 64 60 Z" fill="${DARK}"/>
+      ${fanRibs()}
+      <circle cx="50" cy="43" r="8.5" fill="${CRIMSON}"/>
+      <path d="M46 75 L50 87 L54 75 Z" fill="${GOLD}"/>
+      <circle cx="50" cy="74" r="3" fill="${GOLD}"/>`,
+  },
+};
+
+function crestSVG(kind, state = "idle", size = 64) {
+  const c = CRESTS[kind] || CRESTS.helmet;
+  return `<svg class="crest crest-${state}" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${c.name}">`
+    + `<circle cx="50" cy="50" r="47" fill="${DARK}"/>`
+    + `<circle class="ring" cx="50" cy="50" r="46" fill="none" stroke-width="3"/>`
+    + `<circle cx="50" cy="50" r="40.5" fill="none" stroke="${GOLD}" stroke-opacity=".3" stroke-width="1"/>`
+    + c.art
+    + `</svg>`;
+}
+
+// Tally of brush slashes: one per problem, red when the battle is won.
+function tallySVG(total, done, scale = 1) {
+  const n = Math.max(total, 1);
+  const w = n * 20 + 8;
+  let marks = "";
+  for (let i = 0; i < n; i++) {
+    const x = 4 + i * 20;
+    const d = `M${x + 10} 3 L${x + 16} 3 L${x + 7} 41 L${x} 41 Z`;
+    marks += i < done
+      ? `<path d="${d}" fill="var(--accent)"/>`
+      : `<path d="${d}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 3" opacity=".75"/>`;
+  }
+  return `<svg viewBox="0 0 ${w} 44" width="${Math.round(w * scale)}" height="${Math.round(44 * scale)}" aria-label="${done} of ${total} done">${marks}</svg>`;
+}
+
+// Lone samurai before a blood-red sun, over ink-wash mountains.
+function sceneSVG() {
+  return `<svg class="scene" viewBox="0 0 960 250" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <defs>
+      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-top"/><stop offset="1" class="sky-bottom"/></linearGradient>
+      <radialGradient id="sunGlow"><stop offset="0" class="glow-in"/><stop offset="1" class="glow-out"/></radialGradient>
+    </defs>
+    <rect width="960" height="250" fill="url(#skyGrad)"/>
+    <circle cx="800" cy="118" r="150" fill="url(#sunGlow)"/>
+    <circle class="sun" cx="800" cy="118" r="80"/>
+    <path class="mist" d="M620 92 Q760 84 940 94 Q770 92 620 97 Z"/>
+    <path class="mist" d="M560 132 Q700 124 860 134 Q700 131 560 136 Z"/>
+    <path class="mtn-far" d="M0 250 V178 L70 140 L120 158 L210 104 L280 146 L350 118 L430 160 L520 112 L600 150 L690 126 L760 168 L860 132 L960 160 V250 Z"/>
+    <path class="mtn-mid" d="M0 250 V206 L90 176 L160 196 L250 160 L330 194 L420 172 L500 204 L590 168 L680 200 L760 186 L860 204 L960 192 V250 Z"/>
+    <path class="ground" d="M560 250 L610 232 Q690 212 762 207 L850 206 Q905 212 960 224 V250 Z"/>
+    <g transform="translate(800 207) scale(1.08)">
+      <path class="figure" d="M5 -81 C18 -85 27 -77 40 -81 C49 -84 56 -79 66 -84 L63 -79 C55 -74 48 -78 40 -75 C28 -71 18 -78 5 -76 Z"/>
+      <path class="figure" d="M-13 -48 L13 -48 L22 0 L4 0 L0 -12 L-4 0 L-22 0 Z"/>
+      <path class="figure" d="M-17 -78 L17 -78 L13 -48 L-13 -48 Z"/>
+      <path class="figure" d="M-17 -78 L-27 -74 L-24 -60 L-15 -64 Z"/>
+      <path class="figure" d="M17 -78 L27 -74 L24 -60 L15 -64 Z"/>
+      <circle class="figure" cx="0" cy="-86" r="7"/>
+      <path class="figure" d="M-26 -86 L0 -102 L26 -86 Q0 -81 -26 -86 Z"/>
+      <path class="figure-line" d="M-16 -74 L-25 -50" stroke-width="7"/>
+      <path class="figure-line" d="M16 -74 L21 -50" stroke-width="7"/>
+      <path class="figure-line" d="M-22 -50 L-12 -58" stroke-width="4"/>
+      <path class="figure-line" d="M-24 -48 L-80 -10" stroke-width="2.6"/>
+      <path class="figure-line" d="M-28 -53 L-20 -44" stroke-width="3"/>
+      <path class="figure-line" d="M6 -54 L34 -63" stroke-width="3.6"/>
+    </g>
+  </svg>`;
+}
+
+/* ==================================================================
+   UI helpers
+=================================================================== */
+const app = document.getElementById("app");
+let view = "today";
+let listFilters = { search: "", list: "all", diff: "all", status: "all", topic: "all" };
+let justStamped = null;
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function chip(q) {
+  return `<span class="chip ${q.d}">${DIFF_NAME[q.d]}</span>`;
+}
+function listTags(q) {
+  return q.lists.slice().sort().map(l => `<span class="tag">${l === "NC" ? "NC150" : "LC75"}</span>`).join("");
+}
+function confEmoji(conf) {
+  return { 3: "⚔️", 2: "🛡️", 1: "📜" }[conf] || "✓";
+}
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.remove("show"), 2400);
+}
+function reducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+function victoryBurst(strength = 1) {
+  if (!window.confetti || reducedMotion()) {
+    return;
+  }
+  confetti({
+    particleCount: Math.round(50 * strength),
+    spread: 75,
+    startVelocity: 40,
+    origin: { y: 0.35 },
+    gravity: 0.9,
+    ticks: 200,
+    scalar: 0.9,
+    shapes: ["square"],
+    colors: ["#c8102e", "#ff2a45", "#c9a227", "#ece6da"],
+  });
+}
+function applyTheme() {
+  const pref = S.settings.theme;
+  const light = pref === "light" || (pref === "auto" && window.matchMedia("(prefers-color-scheme: light)").matches);
+  document.documentElement.setAttribute("data-theme", light ? "light" : "dark");
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", light ? "#ebe3d3" : "#0a0a0c");
+}
+function setupEmbers() {
+  const box = document.getElementById("embers");
+  box.innerHTML = "";
+  if (S.settings.petals !== "on" || reducedMotion()) {
+    return;
+  }
+  for (let i = 0; i < 16; i++) {
+    const e = document.createElement("div");
+    e.className = "ember";
+    e.style.left = Math.random() * 100 + "vw";
+    const size = (2 + Math.random() * 2.5).toFixed(1) + "px";
+    e.style.width = size;
+    e.style.height = size;
+    e.style.animationDuration = 12 + Math.random() * 14 + "s";
+    e.style.animationDelay = -Math.random() * 22 + "s";
+    box.appendChild(e);
+  }
+}
+// Old cute-avatar choices map to the default crest.
+function fixProfile() {
+  if (!CRESTS[S.profile.char]) {
+    S.profile.char = "helmet";
+    localStorage.setItem(STORE_KEY, JSON.stringify(S));
+  }
+}
+
+const TIPS = [
+  "Stuck for 30–40 minutes? Study the solution. A warrior learns from every defeat.",
+  "Explain your approach out loud before you code. Interviewers judge how you think.",
+  "Write the brute force and its complexity first. Then sharpen it.",
+  "Problems you needed help with come back in a day or two. Repetition forges skill.",
+  "Rest days are part of training. Your mind keeps working while the blade rests.",
+  "Done with today's battles? Stop there. Sixty steady days beat ten frantic ones.",
+  "Tie each problem to a pattern: two pointers, sliding window, BFS… Patterns transfer, problems don't.",
+  "After each solve, write one line on the key insight. Your future self will thank you.",
+];
+const VICTORY_LINES = [
+  "Victory. The blade rests until tomorrow.",
+  "All of today's battles are won.",
+  "Discipline over motivation. See you tomorrow.",
+  "You showed up and fought. That's the way.",
+];
+function dailyPick(arr) {
+  const n = daysBetween("2024-01-01", today());
+  return arr[((n % arr.length) + arr.length) % arr.length];
+}
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 5) return "Late watch";
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
+}
+function streakText(n) {
+  return n > 0 ? `🔥 ${n}-day streak` : "🔥 Start your streak today";
+}
+function senseiLine(plan, doneCount) {
+  const left = plan.ids.length - doneCount;
+  if (left === 0) return "Victory. Rest your blade.";
+  if (plan.low && doneCount === 0) return "Light training today. Two battles.";
+  if (doneCount === 0) return `${plan.ids.length} battles today. Strike first.`;
+  return `${left} left. Finish the fight.`;
+}
+
+/* ==================================================================
+   Views
+=================================================================== */
+function renderNav() {
+  document.getElementById("logo").innerHTML = icon("today", 22);
+  document.getElementById("nav").innerHTML = NAV_ITEMS
+    .map(([key, label]) => `<button data-view="${key}" class="${key === view ? "active" : ""}" aria-label="${label}">${icon(key, 18)}<span class="label">${label}</span></button>`)
+    .join("");
+}
+
+function clanStripHTML() {
+  if (!Cloud.enabled) {
+    return "";
+  }
+  if (Cloud.status === "signedOut") {
+    return `<div class="card row wrap-row"><span class="seal-icon sm">${icon("clan", 20)}</span><div class="grow"><h3>Train with your clan</h3><div class="muted small">Sign in to see each other's daily battles and send war cries.</div></div><button class="btn primary sm" data-act="goto-clan">Set up</button></div>`;
+  }
+  if (Cloud.status !== "ready") {
+    return "";
+  }
+  const ids = memberUidList().filter(uid => Cloud.members[uid]);
+  if (!ids.length) {
+    return "";
+  }
+  return `<div class="card"><div class="section-title"><h3>Your clan today</h3></div><div class="clan-strip">${ids.map(uid => {
+    const m = Cloud.members[uid];
+    const st = memberStatus(m);
+    return `<a class="clan-pill" href="#" data-act="goto-clan">${crestSVG(m.char, st.state, 32)}<span><b>${esc(m.name || "Warrior")}</b> · ${st.short}</span></a>`;
+  }).join("")}</div></div>`;
+}
+
+function renderToday() {
+  const t = today();
+  const plan = todaysPlan();
+  const ids = plan.ids;
+  const doneCount = ids.filter(id => S.solved[id]).length;
+  const allDone = ids.length > 0 && doneCount === ids.length;
+  const dayNum = Math.max(1, daysBetween(S.settings.startDate, t) + 1);
+  const isRest = !!S.rest[t];
+  const topic = currentTopic();
+  const due = reviewsDue();
+  const name = S.profile.name ? `, ${esc(S.profile.name)}` : "";
+  const solvedCount = Object.keys(S.solved).length;
+
+  if (ORDER.every(id => S.solved[id])) {
+    app.innerHTML = `<div class="card victory">${crestSVG(S.profile.char, "victory", 110)}<h1>All ${ORDER.length} problems conquered 🏆</h1><p class="muted">LeetCode 75 and NeetCode 150, complete. Keep sharpening with revisits and start mock interviews.</p></div>`;
+    return;
+  }
+
+  let html = `
+    <section class="card hero">
+      ${sceneSVG()}
+      <div class="hero-content">
+        <div class="hero-crest">${crestSVG(S.profile.char, myState(), 96)}</div>
+        <div class="hero-text">
+          <div class="eyebrow">${prettyDate(t, { weekday: "long", month: "long", day: "numeric" })} · Day ${dayNum}</div>
+          <h1>${greeting()}${name}.</h1>
+          <p class="sensei">“${isRest ? "Rest day. Even the sharpest blade needs its sheath." : senseiLine(plan, doneCount)}”</p>
+          <div class="pills">
+            ${isRest ? "" : `<span class="pill tally-pill">${tallySVG(ids.length, doneCount, 0.42)}${doneCount} of ${ids.length} won</span>`}
+            <span class="pill">${streakText(currentStreak())}</span>
+            ${solvedCount ? `<span class="pill">⚔️ ${solvedCount} solved</span>` : ""}
+            ${topic ? `<span class="pill">📍 ${esc(TOPIC_NAME[topic])}</span>` : ""}
+          </div>
+        </div>
+      </div>
+    </section>`;
+
+  html += clanStripHTML();
+
+  if (isRest) {
+    html += `
+      <div class="card victory">
+        ${crestSVG(S.profile.char, "resting", 80)}
+        <h2>Rest day</h2>
+        <p class="muted">Your streak is safe. Recover and come back sharper tomorrow.</p>
+        <div><button class="btn" data-act="unrest">Actually, I want to train today</button></div>
+      </div>`;
+    app.innerHTML = html;
+    return;
+  }
+
+  if (allDone) {
+    html += `
+      <div class="card victory">
+        <h2>${dailyPick(VICTORY_LINES)}</h2>
+        <p class="muted small">You can stop here, guilt-free. Want one more fight? <a href="#" data-act="bonus">Add a bonus problem</a></p>
+      </div>`;
+  }
+
+  html += `<div class="card">
+    <div class="section-title">
+      <h2>Today's ${ids.length === 1 ? "battle" : ids.length + " battles"}</h2>
+      <span class="grow"></span>
+      <label class="switch" title="Light training: 2 problems, no Hards">
+        <input type="checkbox" id="lowToggle" ${plan.low ? "checked" : ""}>
+        <span class="track"></span> Light training
+      </label>
+    </div>`;
+
+  for (const id of ids) {
+    const q = Q[id];
+    const s = S.solved[id];
+    const hasNote = !!(S.notes[id] && S.notes[id].trim());
+    const fresh = justStamped === id;
+    html += `
+      <div class="problem ${s ? "done" : ""} ${fresh ? "slashed" : ""}">
+        <button class="check ${s ? "on" : ""}" data-act="toggle" data-id="${id}" title="${s ? "Mark as not done" : "Mark as done"}">${s ? confEmoji(s.conf) : ""}</button>
+        <div class="pbody">
+          <a class="ptitle" href="${problemUrl(q)}" target="_blank" rel="noopener">${q.num}. ${esc(q.title)}</a>
+          <div class="pmeta">${chip(q)} <span class="muted small">${esc(TOPIC_NAME[q.topic])}</span> ${listTags(q)}${PREMIUM_ALT[q.num] ? ` <span class="tag" title="LeetCode Premium, so this links to the free NeetCode version">free on NeetCode</span>` : ""}</div>
+          <div class="pactions">
+            ${s ? "" : `<a class="btn sm primary" href="${problemUrl(q)}" target="_blank" rel="noopener">Solve ↗</a>`}
+            <a class="btn sm" href="${videoUrl(q)}" target="_blank" rel="noopener">▶ Explanation</a>
+            <button class="btn sm" data-act="note" data-id="${id}">${hasNote ? "📝 Notes" : "✎ Notes"}</button>
+            ${s ? "" : `<button class="btn sm ghost" data-act="swap" data-id="${id}" title="Not this one today? It comes back in a few days.">⇄ Swap</button>`}
+          </div>
+        </div>
+        ${s ? `<span class="seal ${fresh ? "pop" : ""}">DEFEATED</span>` : ""}
+      </div>`;
+  }
+  if (!ids.length) {
+    html += `<p class="muted">Nothing left to pick. Every battle is won.</p>`;
+  }
+  html += `</div>`;
+
+  if (due.length) {
+    html += `
+      <div class="card">
+        <div class="section-title"><h3>Sharpen the blade</h3><span class="hint">optional · about 5 min each · just recall the approach</span></div>
+        ${due.slice(0, 2).map(id => {
+          const q = Q[id];
+          return `
+          <div class="problem plain">
+            <div class="pbody">
+              <a class="ptitle" href="${problemUrl(q)}" target="_blank" rel="noopener">${q.num}. ${esc(q.title)}</a>
+              <div class="pmeta">${chip(q)} <span class="muted small">${esc(TOPIC_NAME[q.topic])}</span></div>
+              ${S.notes[id] ? `<div class="note-preview">${esc(S.notes[id])}</div>` : ""}
+              <div class="pactions">
+                <button class="btn sm gold" data-act="rev-ok" data-id="${id}">Still sharp</button>
+                <button class="btn sm" data-act="rev-fuzzy" data-id="${id}">Gone dull</button>
+              </div>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>`;
+  }
+
+  html += `
+    <div class="card tip"><span class="seal-icon sm">${icon("path", 20)}</span><div class="small"><b>Sensei's words</b><br><span class="muted">${dailyPick(TIPS)}</span></div></div>
+    ${doneCount === 0 ? `<div class="center"><button class="btn ghost sm" data-act="rest">🌙 Take a rest day</button></div>` : ""}`;
+
+  app.innerHTML = html;
+  justStamped = null;
+
+  document.getElementById("lowToggle").addEventListener("change", e => {
+    todaysPlan().low = e.target.checked;
+    rebuildTodayUnsolved();
+    toast(e.target.checked ? "Light training: 2 battles, no Hards. Still counts." : "Back to full training.");
+    render();
+  });
+}
+
+function renderPath() {
+  const total = ORDER.length;
+  const solvedCount = ORDER.filter(id => S.solved[id]).length;
+  const pct = Math.round((solvedCount / total) * 100);
+  const lc = listProgress("LC");
+  const nc = listProgress("NC");
+  const remaining = total - solvedCount;
+  const finish = addDays(today(), Math.ceil(remaining / S.settings.goal));
+  const cur = currentTopic();
+
+  let html = pageHead("path", "The path", "18 stages, easy to hard. Focus only on today's battles.");
+  html += `
+    <div class="stat-row">
+      <div class="card stat"><div class="label">Overall</div><div class="n">${pct}%</div><div class="bar"><i style="width:${pct}%"></i></div></div>
+      <div class="card stat"><div class="label">LeetCode 75</div><div class="n">${lc.done} <small>/ ${lc.total}</small></div><div class="bar"><i style="width:${(lc.done / lc.total) * 100}%"></i></div></div>
+      <div class="card stat"><div class="label">NeetCode 150</div><div class="n">${nc.done} <small>/ ${nc.total}</small></div><div class="bar"><i style="width:${(nc.done / nc.total) * 100}%"></i></div></div>
+      <div class="card stat"><div class="label">At ${S.settings.goal}/day, you'll finish around</div><div class="n">${remaining ? prettyDate(finish, { month: "short", day: "numeric" }) : "Done 🏆"}</div></div>
+    </div>
+    <div class="grid" style="padding-top:8px">`;
+
+  TOPICS.forEach(([key, topicName], i) => {
+    const p = topicProgress(key);
+    const complete = p.solved === p.total;
+    html += `
+      <button class="topic ${key === cur ? "current" : ""} ${complete ? "complete" : ""}" data-act="topic" data-topic="${key}">
+        ${key === cur ? `<span class="here">${crestSVG(S.profile.char, "idle", 38)}</span>` : ""}
+        ${complete ? `<span class="seal">CONQUERED</span>` : ""}
+        <span class="stage">Stage ${i + 1}</span>
+        <h3>${esc(topicName)}</h3>
+        <div class="muted small">${p.solved} of ${p.total} solved${key === cur ? " · <b>you are here</b>" : ""}</div>
+        <div class="bar"><i style="width:${(p.solved / p.total) * 100}%"></i></div>
+      </button>`;
+  });
+  html += `</div><p class="muted small">${total} unique problems. The ${ORDER.filter(id => Q[id].lists.length === 2).length} that appear in both lists only count once.</p>`;
+  app.innerHTML = html;
+}
+
+function renderAll() {
+  const f = listFilters;
+  const search = f.search.trim().toLowerCase();
+  const match = q => {
+    if (search && !(q.title.toLowerCase().includes(search) || String(q.num) === search)) return false;
+    if (f.list === "LC" && !q.lists.includes("LC")) return false;
+    if (f.list === "NC" && !q.lists.includes("NC")) return false;
+    if (f.list === "both" && q.lists.length < 2) return false;
+    if (f.diff !== "all" && q.d !== f.diff) return false;
+    if (f.status === "todo" && S.solved[q.id]) return false;
+    if (f.status === "solved" && !S.solved[q.id]) return false;
+    if (f.topic !== "all" && q.topic !== f.topic) return false;
+    return true;
+  };
+
+  let html = pageHead("all", "All problems", "Every battle on the path. Your daily plan lives on the Today tab.");
+  html += `
+    <div class="filters">
+      <input id="fSearch" class="input" placeholder="Search by title or number…" value="${esc(f.search)}">
+      <select id="fList" class="input">
+        <option value="all">Both lists</option><option value="LC">LeetCode 75</option>
+        <option value="NC">NeetCode 150</option><option value="both">In both lists</option>
+      </select>
+      <select id="fDiff" class="input">
+        <option value="all">Any difficulty</option><option value="E">Easy</option><option value="M">Medium</option><option value="H">Hard</option>
+      </select>
+      <select id="fStatus" class="input">
+        <option value="all">Any status</option><option value="todo">Not solved</option><option value="solved">Solved</option>
+      </select>
+      <select id="fTopic" class="input">
+        <option value="all">All topics</option>
+        ${TOPICS.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}
+      </select>
+    </div>
+    <div class="groups">`;
+
+  let any = false;
+  const open = f.topic !== "all" || search || f.status !== "all" || f.diff !== "all" || f.list !== "all";
+  for (const [key, topicName] of TOPICS) {
+    const items = ORDER.map(id => Q[id]).filter(q => q.topic === key && match(q)).sort(compareProblems);
+    if (!items.length) continue;
+    any = true;
+    const p = topicProgress(key);
+    html += `<details class="group" ${open ? "open" : ""}>
+      <summary><span class="caret">▶</span>${esc(topicName)}<span class="grow"></span>${p.solved === p.total ? `<span class="seal inline">CONQUERED</span>` : ""}<span class="muted small">${p.solved}/${p.total}</span></summary>
+      ${items.map(q => {
+        const s = S.solved[q.id];
+        return `<div class="qrow ${s ? "solved" : ""}">
+          <button class="check ${s ? "on" : ""}" data-act="toggle" data-id="${q.id}" title="${s ? "Mark as not done" : "Mark as done"}">${s ? confEmoji(s.conf) : ""}</button>
+          <span class="num">${q.num}</span>
+          <a class="t" href="${problemUrl(q)}" target="_blank" rel="noopener">${esc(q.title)}</a>
+          <span class="tags row" style="gap:4px">${listTags(q)}</span>
+          ${chip(q)}
+          <button class="btn sm ghost" data-act="note" data-id="${q.id}" title="Notes">${S.notes[q.id] ? "📝" : "✎"}</button>
+        </div>`;
+      }).join("")}
+    </details>`;
+  }
+  if (!any) {
+    html += `<div class="card empty"><p class="muted">No problems match these filters.</p></div>`;
+  }
+  html += `</div>`;
+  app.innerHTML = html;
+
+  const bind = (elId, key) => {
+    const el = document.getElementById(elId);
+    el.value = f[key];
+    el.addEventListener(el.tagName === "INPUT" ? "input" : "change", () => {
+      f[key] = el.value;
+      renderAll();
+      if (el.tagName === "INPUT") {
+        const again = document.getElementById(elId);
+        again.focus();
+        again.setSelectionRange(again.value.length, again.value.length);
+      }
+    });
+  };
+  bind("fSearch", "search");
+  bind("fList", "list");
+  bind("fDiff", "diff");
+  bind("fStatus", "status");
+  bind("fTopic", "topic");
+}
+
+function renderStats() {
+  const byDate = solvedByDate();
+  const t = today();
+  const streak = currentStreak();
+  const week = activeDaysThisWeek();
+  const solvedCount = Object.keys(S.solved).length;
+  const totalReviews = Object.values(S.reviews).reduce((a, b) => a + b, 0);
+
+  const weeks = 18;
+  const weekday = (parseKey(t).getDay() + 6) % 7;
+  const start = addDays(t, -weekday - (weeks - 1) * 7);
+  let cells = "";
+  for (let i = 0; i < weeks * 7; i++) {
+    const d = addDays(start, i);
+    if (d > t) {
+      cells += `<i class="future"></i>`;
+      continue;
+    }
+    const n = byDate[d] || 0;
+    let cls = n >= 5 ? "l3" : n >= 3 ? "l2" : n >= 1 ? "l1" : "";
+    if (!n && S.rest[d]) cls = "rest";
+    if (d === t) cls += " today";
+    cells += `<i class="${cls}" title="${prettyDate(d, { month: "short", day: "numeric" })}: ${n} solved${S.rest[d] ? " (rest day)" : ""}"></i>`;
+  }
+
+  const diffCounts = { E: [0, 0], M: [0, 0], H: [0, 0] };
+  for (const id of ORDER) {
+    diffCounts[Q[id].d][1]++;
+    if (S.solved[id]) diffCounts[Q[id].d][0]++;
+  }
+  const helpCount = Object.values(S.solved).filter(s => s.conf === 1).length;
+
+  app.innerHTML = pageHead("stats", "Battle record", "Discipline beats motivation.") + `
+    <div class="stat-row">
+      <div class="card stat"><div class="label">🔥 Streak (rest days count)</div><div class="n">${streak} <small>${streak === 1 ? "day" : "days"}</small></div></div>
+      <div class="card stat"><div class="label">📅 Active this week</div><div class="n">${week.count} <small>of ${week.of} days</small></div></div>
+      <div class="card stat"><div class="label">⚔️ Problems solved</div><div class="n">${solvedCount}</div></div>
+      <div class="card stat"><div class="label">🗡️ Blades sharpened</div><div class="n">${totalReviews}</div></div>
+    </div>
+    <div class="card">
+      <div class="section-title"><h3>Last ${weeks} weeks</h3><span class="grow"></span>
+        <span class="legend small muted">less <i style="background:var(--heat0)"></i><i style="background:var(--heat1)"></i><i style="background:var(--heat2)"></i><i style="background:var(--heat3)"></i> more · <i style="background:var(--rest-cell)"></i> rest</span>
+      </div>
+      <div class="heat">${cells}</div>
+    </div>
+    <div class="card">
+      <div class="section-title"><h3>By difficulty</h3></div>
+      ${["E", "M", "H"].map(d => `
+        <div class="dbar"><span class="chip ${d}" style="justify-self:start">${DIFF_NAME[d]}</span>
+          <div class="bar" style="margin:0"><i style="width:${(diffCounts[d][0] / diffCounts[d][1]) * 100}%;background:var(--${d === "E" ? "easy" : d === "M" ? "med" : "hard"})"></i></div>
+          <span class="small muted" style="text-align:right">${diffCounts[d][0]} / ${diffCounts[d][1]}</span></div>`).join("")}
+      <p class="muted small" style="margin-top:14px">${helpCount ? `You learned ${helpCount} from the master so far. Those come back for sharpening sooner, which is how they stick.` : "Mark battles honestly. 'Learned from the master' just brings a problem back sooner."}</p>
+    </div>`;
+}
+
+function renderSettings() {
+  const st = S.settings;
+  const seg = (name, options, current) =>
+    `<div class="seg">${options.map(([v, l]) => `<button data-set="${name}" data-val="${v}" class="${String(current) === String(v) ? "on" : ""}">${l}</button>`).join("")}</div>`;
+
+  let account = "";
+  if (Cloud.enabled && Cloud.status === "ready") {
+    account = `<div class="item"><div><b>Account</b><div class="muted small">☁️ Synced as ${esc(Cloud.user.email || "")}</div></div><button class="btn sm" data-act="signout">Sign out</button></div>`;
+  } else if (Cloud.enabled && Cloud.status === "signedOut") {
+    account = `<div class="item"><div><b>Account</b><div class="muted small">Sign in to sync across devices and form a clan.</div></div><button class="btn sm primary" data-act="signin">Sign in with Google</button></div>`;
+  }
+
+  app.innerHTML = pageHead("settings", "Settings", "") + `
+    <div class="card settings">
+      <div class="section-title"><h3>Profile</h3></div>
+      <div class="item"><div><b>Your name</b><div class="muted small">Shown to your clan.</div></div><input id="nameInput" class="input" maxlength="24" placeholder="e.g. Aarav" value="${esc(S.profile.name)}"></div>
+      <div class="item"><div><b>Your crest</b><div class="muted small">Your emblem. Your clan sees it too.</div></div>
+        <div class="crest-grid">${Object.entries(CRESTS).map(([k, c]) => `<button data-crest="${k}" class="${S.profile.char === k ? "on" : ""}">${crestSVG(k, S.profile.char === k ? "victory" : "idle", 56)}${c.name}</button>`).join("")}</div></div>
+    </div>
+    <div class="card settings">
+      <div class="section-title"><h3>Daily plan</h3></div>
+      <div class="item"><div><b>Problems per day</b><div class="muted small">Light-training days always drop to 2.</div></div>${seg("goal", [[2, "2"], [3, "3"], [4, "4"], [5, "5"]], st.goal)}</div>
+      <div class="item"><div><b>Max Hards per day</b><div class="muted small">Spreads Hards out so no day is crushing.</div></div>${seg("maxHard", [[0, "0"], [1, "1"], [2, "2"]], st.maxHard)}</div>
+      <div class="item"><div><b>Order</b><div class="muted small">Blended merges both lists topic by topic.</div></div>
+        <select id="orderSel" class="input">
+          <option value="blended">Blended (recommended)</option>
+          <option value="lc">LeetCode 75 first</option>
+          <option value="nc">NeetCode 150 first</option>
+        </select></div>
+    </div>
+    <div class="card settings">
+      <div class="section-title"><h3>Appearance</h3></div>
+      <div class="item"><div><b>Theme</b></div>${seg("theme", [["dark", "🌙 Night"], ["light", "📜 Paper"], ["auto", "System"]], st.theme)}</div>
+      <div class="item"><div><b>Floating embers</b></div>${seg("petals", [["on", "On"], ["off", "Off"]], st.petals)}</div>
+    </div>
+    <div class="card settings">
+      <div class="section-title"><h3>Account & data</h3></div>
+      ${account}
+      <div class="item"><div><b>Backup</b><div class="muted small">Download your progress, or restore it from a file.</div></div>
+        <div class="row"><button class="btn sm" data-act="export">Export</button><button class="btn sm" data-act="import">Import</button></div></div>
+      <div class="item"><div><b>Reset everything</b><div class="muted small">Clears all progress, notes and history.</div></div>
+        <button class="btn sm danger" data-act="reset">Reset</button></div>
+    </div>`;
+
+  const sel = document.getElementById("orderSel");
+  sel.value = st.order;
+  sel.addEventListener("change", () => {
+    st.order = sel.value;
+    rebuildTodayUnsolved();
+    toast("Order updated. Today's unfinished battles were re-picked.");
+  });
+  const nameInput = document.getElementById("nameInput");
+  nameInput.addEventListener("change", () => {
+    S.profile.name = nameInput.value.trim().slice(0, 24);
+    save();
+    toast("Name saved ✓");
+  });
+}
+
+/* ==================================================================
+   Clan view
+=================================================================== */
+const WAR_CRIES = [
+  { id: "sharp", e: "⚔️", text: "Stay sharp!" },
+  { id: "respect", e: "👊", text: "Respect." },
+  { id: "finish", e: "🔥", text: "Finish strong!" },
+  { id: "noretreat", e: "🛡️", text: "No retreat!" },
+  { id: "rest", e: "🍵", text: "Rest, warrior." },
+];
+
+function fmtCode(code) {
+  return code ? code.slice(0, 3) + "-" + code.slice(3) : "…";
+}
+
+function memberStatus(m) {
+  const t = today();
+  const td = m.today || {};
+  const isToday = td.date === t;
+  const total = isToday ? Number(td.total) || 0 : Number(m.goal) || 3;
+  const done = isToday ? Math.min(Number(td.done) || 0, total) : 0;
+  const rest = isToday && !!td.rest;
+  const recent = m.recent && typeof m.recent === "object" ? m.recent : {};
+  const restSet = new Set(Array.isArray(m.rest) ? m.rest : []);
+  const active = d => (Number(recent[d]) || 0) > 0 || restSet.has(d);
+  const streak = streakFrom(active, 60);
+  let state = "idle";
+  let label;
+  let short;
+  if (rest) {
+    state = "resting";
+    label = "🌙 Resting today";
+    short = "resting";
+  } else if (total && done >= total) {
+    state = "victory";
+    label = `Won all ${total} battles today ⚔️`;
+    short = `${done}/${total} won ⚔️`;
+  } else if (done > 0) {
+    label = `${done} of ${total} battles won today`;
+    short = `${done}/${total} today`;
+  } else if (isToday) {
+    label = `Today: ${total} battles, not started yet`;
+    short = `0/${total} today`;
+  } else {
+    state = "resting";
+    label = "Hasn't entered the dojo today";
+    short = "not started";
+  }
+  return { total, done, rest, streak, state, label, short, active };
+}
+
+function clanStreak(st) {
+  const mine = myActivityFn();
+  return streakFrom(d => mine(d) && st.active(d), 60);
+}
+
+function memberUidList() {
+  const mine = (Cloud.me && Array.isArray(Cloud.me.buddies)) ? Cloud.me.buddies : [];
+  const all = new Set([...mine, ...Cloud.addedMe]);
+  if (Cloud.user) {
+    all.delete(Cloud.user.uid);
+  }
+  return [...all];
+}
+
+function memberCardHTML(uid) {
+  const m = Cloud.members[uid];
+  if (!m) {
+    return `<div class="card muted">Loading clan member…</div>`;
+  }
+  const st = memberStatus(m);
+  const together = clanStreak(st);
+  const t = today();
+  const recent = m.recent && typeof m.recent === "object" ? m.recent : {};
+  let week = "";
+  for (let i = 13; i >= 0; i--) {
+    const d = addDays(t, -i);
+    const isRest = Array.isArray(m.rest) && m.rest.includes(d);
+    const cls = (Number(recent[d]) || 0) > 0 ? "on" : isRest ? "rest" : "";
+    week += `<i class="${cls}" title="${prettyDate(d, { month: "short", day: "numeric" })}"></i>`;
+  }
+  const iAdded = Cloud.me && Array.isArray(Cloud.me.buddies) && Cloud.me.buddies.includes(uid);
+  return `<div class="card">
+    <div class="member-top">
+      ${crestSVG(m.char, st.state, 84)}
+      <div class="grow">
+        <h2>${esc(m.name || "Warrior")}</h2>
+        <div><b>${st.label}</b></div>
+        <div class="muted small">Training: ${esc(m.topic || "…")} · active ${ago(m.lastActive)}</div>
+      </div>
+      ${st.rest ? "" : `<div class="progress-box">${tallySVG(st.total, st.done, 0.7)}<div class="count">${st.done} of ${st.total} won</div></div>`}
+    </div>
+    <div class="mini-stats">
+      <div><b>🔥 ${st.streak}</b><span>their streak</span></div>
+      <div><b>⚔️ ${together}</b><span>clan streak (you both)</span></div>
+      <div><b>${Number(m.solved) || 0}</b><span>problems solved</span></div>
+      <div><b>${Number(m.lc) || 0}/75 · ${Number(m.nc) || 0}/150</b><span>LC75 · NC150</span></div>
+    </div>
+    <div class="week"><span class="muted small" style="margin-right:6px">Last 14 days</span>${week}</div>
+    <div class="cries">${WAR_CRIES.map(c => `<button class="cry" data-act="cry" data-uid="${esc(uid)}" data-cry="${c.id}"><span class="e">${c.e}</span>${c.text}</button>`).join("")}</div>
+    ${iAdded ? `<div style="text-align:right;margin-top:8px"><button class="btn ghost sm" data-act="remove-member" data-uid="${esc(uid)}">Remove from clan</button></div>` : ""}
+  </div>`;
+}
+
+function renderClan() {
+  let html = pageHead("clan", "Your clan", "Train together. Nobody gets left behind.");
+
+  if (!Cloud.enabled) {
+    html += `<div class="card empty">
+      <div class="pair">${crestSVG("helmet", "resting", 76)}${crestSVG("blades", "resting", 76)}</div>
+      <h2>Clan mode isn't switched on yet</h2>
+      <p class="muted">It needs a free Firebase project. Follow <b>DEPLOY.md</b> and paste your config into <b>firebase-config.js</b>.<br>Until then, everything works offline on this device.</p>
+    </div>`;
+  } else if (Cloud.status === "error") {
+    html += `<div class="card"><div class="section-title"><h3>Couldn't connect</h3></div><p class="muted small">${esc(Cloud.error)}</p><div style="margin-top:12px"><button class="btn" data-act="retry-cloud">Try again</button></div></div>`;
+  } else if (Cloud.status === "signedOut") {
+    html += `<div class="card empty">
+      <div class="pair">${crestSVG("helmet", "victory", 82)}${crestSVG("demon", "victory", 82)}</div>
+      <h2>Stronger together</h2>
+      <p class="muted">Sign in to sync your progress across devices, form a clan with your friend using a clan code, and see each other's daily battles.</p>
+      <div><button class="btn primary big" data-act="signin">Sign in with Google</button></div>
+      <p class="muted small">Clan members only see a summary (today's progress, streak, totals). Your notes stay private.</p>
+    </div>`;
+  } else if (Cloud.status !== "ready") {
+    html += `<div class="card empty"><div class="pair">${crestSVG("storm", "idle", 64)}</div><p class="muted">Connecting…</p></div>`;
+  } else {
+    const me = Cloud.me || {};
+    const plan = todaysPlan();
+    const myDone = plan.ids.filter(id => S.solved[id]).length;
+    html += `<div class="card profile">
+      ${crestSVG(S.profile.char, myState(), 76)}
+      <div class="grow">
+        <div class="muted small">That's you</div>
+        <h2>${esc(S.profile.name || "You")}</h2>
+        <div class="small">${S.rest[today()] ? "🌙 Rest day" : `${myDone} of ${plan.ids.length} battles won today`} · ${streakText(currentStreak())}</div>
+        <div class="small"><a href="#" data-act="goto-settings" class="muted">Change name or crest</a></div>
+      </div>
+      <div class="code-box"><div class="muted small">Your clan code</div><div class="code">${fmtCode(me.code)}</div><button class="btn sm" data-act="copy-code">Copy code</button></div>
+    </div>
+    <div class="card row wrap-row">
+      <div class="grow"><h3>Recruit a clan member</h3><div class="muted small">Enter your friend's clan code. You'll both appear in each other's clan automatically.</div></div>
+      <input id="clanCode" class="input" placeholder="ABC-123" maxlength="8" style="width:130px;text-transform:uppercase;letter-spacing:2px;font-weight:700">
+      <button class="btn primary" data-act="add-member">Recruit</button>
+    </div>`;
+    const ids = memberUidList();
+    if (!ids.length) {
+      html += `<div class="card empty">
+        <div class="pair">${crestSVG(S.profile.char, "idle", 70)}<span style="font-size:26px">⚔️</span><svg width="70" height="70" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--muted)" stroke-width="3" stroke-dasharray="7 7"/><text x="50" y="62" font-size="34" font-weight="700" text-anchor="middle" fill="var(--muted)" font-family="sans-serif">?</text></svg></div>
+        <h3>No clan members yet</h3><p class="muted small">Send your code <b>${fmtCode(me.code)}</b> to your friend, or enter theirs above.</p></div>`;
+    } else {
+      html += ids.map(memberCardHTML).join("");
+    }
+    html += `<p class="muted small center">☁️ Synced ${Cloud.lastSynced ? ago(Cloud.lastSynced) : "just now"} · <a href="#" data-act="signout">Sign out</a></p>`;
+  }
+  app.innerHTML = html;
+}
+
+/* ==================================================================
+   Modals
+=================================================================== */
+const backdrop = document.getElementById("backdrop");
+const modal = document.getElementById("modal");
+
+function closeModal() {
+  backdrop.classList.remove("open");
+}
+backdrop.addEventListener("click", e => {
+  if (e.target === backdrop) closeModal();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModal();
+});
+
+function openDoneModal(id) {
+  const q = Q[id];
+  modal.innerHTML = `
+    <div class="row">${crestSVG(S.profile.char, "victory", 50)}<div><div class="muted small">${q.num} · ${DIFF_NAME[q.d]}</div><h2>${esc(q.title)}</h2></div></div>
+    <p class="muted">How did the battle go? Be honest. This only decides when it returns for sharpening.</p>
+    <div class="conf">
+      <button data-conf="3"><span class="em">⚔️</span><span><b>Clean victory</b><span class="muted small">Solved it alone, no hesitation</span></span></button>
+      <button data-conf="2"><span class="em">🛡️</span><span><b>Hard-won</b><span class="muted small">A struggle, or I needed a hint</span></span></button>
+      <button data-conf="1"><span class="em">📜</span><span><b>Learned from the master</b><span class="muted small">Watched or read the solution. That's training too.</span></span></button>
+    </div>
+    <textarea id="noteBox" placeholder="Key insight (optional), e.g. 'hashmap of complement → index'">${esc(S.notes[id] || "")}</textarea>
+    <div class="row"><span class="grow"></span><button class="btn ghost" data-close>Cancel</button></div>`;
+  backdrop.classList.add("open");
+  modal.querySelectorAll("[data-conf]").forEach(b =>
+    b.addEventListener("click", () => {
+      const note = document.getElementById("noteBox").value;
+      if (note.trim()) S.notes[id] = note;
+      else delete S.notes[id];
+      markSolved(id, Number(b.dataset.conf));
+      closeModal();
+      justStamped = id;
+      const plan = todaysPlan();
+      const planDone = plan.ids.includes(id) && plan.ids.every(pid => S.solved[pid]);
+      if (planDone) {
+        victoryBurst(2.2);
+        toast("All of today's battles won ⚔️");
+      } else {
+        victoryBurst(0.6);
+        toast("Defeated ✓");
+      }
+      render();
+    })
+  );
+  modal.querySelector("[data-close]").addEventListener("click", closeModal);
+}
+
+function openNoteModal(id) {
+  const q = Q[id];
+  modal.innerHTML = `
+    <div><div class="muted small">${q.num} · ${DIFF_NAME[q.d]}</div><h2>${esc(q.title)}</h2></div>
+    <textarea id="noteBox" placeholder="Approach, key insight, edge cases, complexity…">${esc(S.notes[id] || "")}</textarea>
+    <div class="row"><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn primary" data-save>Save</button></div>`;
+  backdrop.classList.add("open");
+  const box = document.getElementById("noteBox");
+  box.focus();
+  modal.querySelector("[data-close]").addEventListener("click", closeModal);
+  modal.querySelector("[data-save]").addEventListener("click", () => {
+    if (box.value.trim()) S.notes[id] = box.value;
+    else delete S.notes[id];
+    save();
+    closeModal();
+    render();
+  });
+}
+
+function showWarCry(member, cryId) {
+  const cry = WAR_CRIES.find(c => c.id === cryId) || WAR_CRIES[0];
+  const el = document.getElementById("cryPop");
+  el.innerHTML = `${crestSVG(member.char, "victory", 50)}<div><div class="small muted"><b>${esc(member.name || "Your clan")}</b> sent a war cry</div><div class="msg">${cry.e} ${cry.text}</div></div>`;
+  el.classList.add("show");
+  victoryBurst(1.2);
+  clearTimeout(showWarCry.timer);
+  showWarCry.timer = setTimeout(() => el.classList.remove("show"), 6500);
+}
+document.getElementById("cryPop").addEventListener("click", e => e.currentTarget.classList.remove("show"));
+
+/* ==================================================================
+   Events
+=================================================================== */
+app.addEventListener("click", async e => {
+  const setBtn = e.target.closest("[data-set]");
+  if (setBtn) {
+    const key = setBtn.dataset.set;
+    const val = setBtn.dataset.val;
+    S.settings[key] = ["goal", "maxHard"].includes(key) ? Number(val) : val;
+    save();
+    if (key === "theme") applyTheme();
+    if (key === "petals") setupEmbers();
+    if (key === "goal" || key === "maxHard") rebuildTodayUnsolved();
+    renderSettings();
+    return;
+  }
+  const crestBtn = e.target.closest("[data-crest]");
+  if (crestBtn) {
+    S.profile.char = crestBtn.dataset.crest;
+    save();
+    renderSettings();
+    toast(`${CRESTS[S.profile.char].name} is now your crest.`);
+    return;
+  }
+
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act;
+  const id = el.dataset.id;
+  if (el.tagName === "A" && el.getAttribute("href") === "#") {
+    e.preventDefault();
+  }
+
+  if (act === "toggle") {
+    if (S.solved[id]) {
+      if (confirm(`Mark "${Q[id].title}" as not solved?`)) {
+        unmarkSolved(id);
+        render();
+      }
+    } else {
+      openDoneModal(id);
+    }
+  } else if (act === "note") {
+    openNoteModal(id);
+  } else if (act === "swap") {
+    const plan = todaysPlan();
+    S.deferred[id] = addDays(today(), 3);
+    const others = plan.ids.filter(x => x !== id);
+    const [replacement] = pickProblems(1, plan.low, others.concat(id));
+    plan.ids = plan.ids.map(x => (x === id ? replacement : x)).filter(Boolean);
+    save();
+    toast("Swapped. That one returns in a few days.");
+    render();
+  } else if (act === "bonus") {
+    const plan = todaysPlan();
+    const [extra] = pickProblems(1, false, plan.ids);
+    if (extra) {
+      plan.ids.push(extra);
+      save();
+      render();
+    }
+  } else if (act === "rest") {
+    S.rest[today()] = true;
+    save();
+    render();
+  } else if (act === "unrest") {
+    delete S.rest[today()];
+    save();
+    render();
+  } else if (act === "rev-ok" || act === "rev-fuzzy") {
+    doReview(id, act === "rev-ok");
+    toast(act === "rev-ok" ? "Still sharp. Next check is further out." : "No shame. It returns tomorrow.");
+    render();
+  } else if (act === "topic") {
+    listFilters = { search: "", list: "all", diff: "all", status: "all", topic: el.dataset.topic };
+    setView("all");
+  } else if (act === "goto-clan") {
+    setView("clan");
+  } else if (act === "goto-settings") {
+    setView("settings");
+  } else if (act === "export") {
+    const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `dojo-dsa-backup-${today()}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  } else if (act === "import") {
+    document.getElementById("importFile").click();
+  } else if (act === "reset") {
+    if (confirm("Reset ALL progress, notes and history? This can't be undone. Export a backup first if you're unsure.")) {
+      const profile = S.profile;
+      const theme = S.settings.theme;
+      S = freshState();
+      S.profile = profile;
+      S.settings.theme = theme;
+      save();
+      applyTheme();
+      setView("today");
+    }
+  } else if (act === "signin") {
+    cloudSignIn();
+  } else if (act === "signout") {
+    cloudSignOut();
+  } else if (act === "retry-cloud") {
+    cloudInit();
+  } else if (act === "copy-code") {
+    const code = fmtCode(Cloud.me && Cloud.me.code);
+    try {
+      await navigator.clipboard.writeText(code);
+      toast(`Copied ${code}`);
+    } catch (err) {
+      prompt("Copy your clan code:", code);
+    }
+  } else if (act === "add-member") {
+    cloudAddMember(document.getElementById("clanCode").value);
+  } else if (act === "remove-member") {
+    if (confirm("Remove this member from your clan?")) {
+      cloudRemoveMember(el.dataset.uid);
+    }
+  } else if (act === "cry") {
+    cloudSendWarCry(el.dataset.uid, el.dataset.cry);
+  }
+});
+
+app.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.id === "clanCode") {
+    cloudAddMember(e.target.value);
+  }
+});
+
+document.getElementById("importFile").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || typeof data.solved !== "object") throw new Error("bad file");
+    const profile = S.profile;
+    S = normalizeState(data);
+    if (!data.profile) S.profile = profile;
+    fixProfile();
+    save();
+    applyTheme();
+    setupEmbers();
+    toast("Backup imported ✓");
+    render();
+  } catch (err) {
+    alert("That doesn't look like a Dojo backup file.");
+  }
+  e.target.value = "";
+});
+
+document.getElementById("nav").addEventListener("click", e => {
+  const b = e.target.closest("[data-view]");
+  if (b) setView(b.dataset.view);
+});
+
+function setView(v) {
+  view = v;
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+  render();
+  window.scrollTo({ top: 0 });
+}
+
+function render() {
+  if (view === "today") renderToday();
+  else if (view === "path") renderPath();
+  else if (view === "all") renderAll();
+  else if (view === "clan") renderClan();
+  else if (view === "stats") renderStats();
+  else renderSettings();
+}
+
+// Re-render for live clan updates, but never while you're typing or in a dialog.
+function softRender() {
+  clearTimeout(softRender.timer);
+  softRender.timer = setTimeout(() => {
+    const a = document.activeElement;
+    if (a && ["INPUT", "TEXTAREA", "SELECT"].includes(a.tagName) && app.contains(a)) return;
+    if (backdrop.classList.contains("open")) return;
+    if (["today", "clan", "settings"].includes(view)) render();
+  }, 250);
+}
+
+/* ==================================================================
+   Cloud: Firebase Auth (Google) + Firestore
+   users/{uid}               public summary + clan code + war cries
+   users/{uid}/private/state your full tracker state (only you)
+=================================================================== */
+const FIREBASE_VERSION = "13.5.1";
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const cfg = window.FIREBASE_CONFIG;
+
+const Cloud = {
+  enabled: !!(cfg && cfg.apiKey && cfg.projectId),
+  status: "off",
+  error: "",
+  user: null,
+  me: null,
+  members: {},
+  addedMe: new Set(),
+  fb: null,
+  unsubs: [],
+  docUnsubs: {},
+  lastSynced: 0,
+  lastCrySent: {},
+};
+
+async function cloudInit() {
+  if (!Cloud.enabled) return;
+  Cloud.status = "loading";
+  Cloud.error = "";
+  try {
+    const base = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/`;
+    const [appMod, authMod, fsMod] = await Promise.all([
+      import(base + "firebase-app.js"),
+      import(base + "firebase-auth.js"),
+      import(base + "firebase-firestore.js"),
+    ]);
+    if (!Cloud.fb) {
+      const fbApp = appMod.initializeApp(cfg);
+      Cloud.fb = { ...authMod, ...fsMod, auth: authMod.getAuth(fbApp), db: fsMod.getFirestore(fbApp) };
+      authMod.onAuthStateChanged(Cloud.fb.auth, user => cloudOnAuth(user));
+    } else {
+      cloudOnAuth(Cloud.fb.auth.currentUser);
+    }
+  } catch (err) {
+    console.error(err);
+    Cloud.status = "error";
+    Cloud.error = "Could not load Firebase: " + err.message;
+    render();
+  }
+}
+
+function cloudStopListeners() {
+  Cloud.unsubs.forEach(u => u());
+  Object.values(Cloud.docUnsubs).forEach(u => u());
+  Cloud.unsubs = [];
+  Cloud.docUnsubs = {};
+}
+
+async function cloudOnAuth(user) {
+  cloudStopListeners();
+  Cloud.user = user;
+  Cloud.members = {};
+  Cloud.addedMe = new Set();
+  Cloud.me = null;
+  if (!user) {
+    Cloud.status = "signedOut";
+    render();
+    return;
+  }
+  Cloud.status = "loading";
+  render();
+  try {
+    await cloudPullAndMerge();
+    await cloudEnsureProfile();
+    cloudStartListeners();
+    Cloud.status = "ready";
+  } catch (err) {
+    console.error(err);
+    Cloud.status = "error";
+    Cloud.error = err.code === "permission-denied"
+      ? "Permission denied. Did you publish the Firestore rules from firestore.rules?"
+      : err.message;
+  }
+  render();
+}
+
+async function cloudSignIn() {
+  if (!Cloud.fb) return;
+  try {
+    await Cloud.fb.signInWithPopup(Cloud.fb.auth, new Cloud.fb.GoogleAuthProvider());
+  } catch (err) {
+    console.error(err);
+    const msgs = {
+      "auth/unauthorized-domain": "This website's domain isn't authorized yet. In Firebase: Authentication → Settings → Authorized domains → add it.",
+      "auth/operation-not-supported-in-this-environment": "Sign-in doesn't work from a file opened on disk. Open the deployed website (or http://localhost) instead.",
+      "auth/popup-blocked": "Your browser blocked the sign-in popup. Allow popups for this site and try again.",
+      "auth/popup-closed-by-user": "Sign-in was cancelled.",
+      "auth/configuration-not-found": "Google sign-in isn't enabled. In Firebase: Authentication → Sign-in method → Google → Enable.",
+    };
+    alert(msgs[err.code] || "Sign-in failed: " + err.message);
+  }
+}
+
+async function cloudSignOut() {
+  if (!Cloud.fb) return;
+  if (!confirm("Sign out? Your progress stays on this device and in the cloud.")) return;
+  await Cloud.fb.signOut(Cloud.fb.auth);
+}
+
+function myDocRef() {
+  return Cloud.fb.doc(Cloud.fb.db, "users", Cloud.user.uid);
+}
+function myStateRef() {
+  return Cloud.fb.doc(Cloud.fb.db, "users", Cloud.user.uid, "private", "state");
+}
+
+// Newest change wins. An untouched device never overwrites real progress.
+async function cloudPullAndMerge() {
+  const snap = await Cloud.fb.getDoc(myStateRef());
+  if (!snap.exists()) {
+    await cloudPushState();
+    return;
+  }
+  const remote = normalizeState(JSON.parse(snap.data().json));
+  const localTime = S.updatedAt || 0;
+  const remoteTime = remote.updatedAt || 0;
+  if (isEmptyState(S) && !isEmptyState(remote)) {
+    S = remote;
+  } else if (remoteTime > localTime) {
+    S = remote;
+  } else if (localTime > remoteTime) {
+    await cloudPushState();
+    return;
+  }
+  localStorage.setItem(STORE_KEY, JSON.stringify(S));
+  fixProfile();
+  applyTheme();
+  setupEmbers();
+}
+
+async function cloudPushState() {
+  await Cloud.fb.setDoc(myStateRef(), { json: JSON.stringify(S), updatedAt: S.updatedAt || 0 });
+  await cloudPublish();
+}
+
+async function cloudPublish() {
+  const summary = publicSummary();
+  await Cloud.fb.setDoc(myDocRef(), summary, { mergeFields: Object.keys(summary) });
+  Cloud.lastSynced = Date.now();
+}
+
+async function cloudUniqueCode() {
+  const { db, collection, query, where, getDocs, limit } = Cloud.fb;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    let code = "";
+    for (let k = 0; k < 6; k++) {
+      code += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
+    }
+    const found = await getDocs(query(collection(db, "users"), where("code", "==", code), limit(1)));
+    if (found.empty) {
+      return code;
+    }
+  }
+  throw new Error("Couldn't create a clan code. Please try again.");
+}
+
+async function cloudEnsureProfile() {
+  const snap = await Cloud.fb.getDoc(myDocRef());
+  const data = snap.exists() ? snap.data() : {};
+  if (!S.profile.name && Cloud.user.displayName) {
+    S.profile.name = Cloud.user.displayName.split(" ")[0].slice(0, 24);
+    localStorage.setItem(STORE_KEY, JSON.stringify(S));
+  }
+  const code = data.code || await cloudUniqueCode();
+  const buddies = Array.isArray(data.buddies) ? data.buddies : [];
+  await Cloud.fb.setDoc(myDocRef(), { ...publicSummary(), code, buddies }, { merge: true });
+  Cloud.me = { ...data, code, buddies };
+  Cloud.lastSynced = Date.now();
+}
+
+function cloudStartListeners() {
+  const { db, doc, onSnapshot, collection, query, where } = Cloud.fb;
+  const uid = Cloud.user.uid;
+  Cloud.unsubs.push(onSnapshot(doc(db, "users", uid), snap => {
+    Cloud.me = snap.data() || {};
+    cloudSyncMemberListeners();
+    softRender();
+  }));
+  Cloud.unsubs.push(onSnapshot(query(collection(db, "users"), where("buddies", "array-contains", uid)), qs => {
+    Cloud.addedMe = new Set(qs.docs.map(d => d.id));
+    qs.docs.forEach(d => cloudHandleMember(d.id, d.data()));
+    cloudSyncMemberListeners();
+    softRender();
+  }));
+}
+
+function cloudSyncMemberListeners() {
+  const { db, doc, onSnapshot } = Cloud.fb;
+  const wanted = new Set(memberUidList());
+  for (const uid of wanted) {
+    if (!Cloud.docUnsubs[uid]) {
+      Cloud.docUnsubs[uid] = onSnapshot(doc(db, "users", uid), snap => {
+        if (snap.exists()) {
+          cloudHandleMember(uid, snap.data());
+          softRender();
+        }
+      });
+    }
+  }
+  for (const uid of Object.keys(Cloud.docUnsubs)) {
+    if (!wanted.has(uid)) {
+      Cloud.docUnsubs[uid]();
+      delete Cloud.docUnsubs[uid];
+      delete Cloud.members[uid];
+    }
+  }
+}
+
+function seenCries() {
+  try {
+    return JSON.parse(localStorage.getItem("steady-cheers-seen") || "{}");
+  } catch (err) {
+    return {};
+  }
+}
+
+function cloudHandleMember(uid, data) {
+  Cloud.members[uid] = data;
+  const cry = data.cheers && data.cheers[Cloud.user.uid];
+  if (!cry) return;
+  const seen = seenCries();
+  const at = Number(cry.at) || 0;
+  if (at > (seen[uid] || 0)) {
+    seen[uid] = at;
+    localStorage.setItem("steady-cheers-seen", JSON.stringify(seen));
+    if (Date.now() - at < 24 * 3600 * 1000) {
+      showWarCry(data, cry.s);
+    }
+  }
+}
+
+async function cloudAddMember(raw) {
+  const code = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (code.length !== 6) {
+    toast("Clan codes look like ABC-123");
+    return;
+  }
+  if (Cloud.me && code === Cloud.me.code) {
+    toast("That's your own code.");
+    return;
+  }
+  try {
+    const { db, collection, query, where, getDocs, limit, setDoc, arrayUnion } = Cloud.fb;
+    const found = await getDocs(query(collection(db, "users"), where("code", "==", code), limit(1)));
+    if (found.empty) {
+      toast("No one has that code. Double-check it?");
+      return;
+    }
+    const member = found.docs[0];
+    await setDoc(myDocRef(), { buddies: arrayUnion(member.id) }, { merge: true });
+    toast(`${member.data().name || "Warrior"} joined your clan ⚔️`);
+    victoryBurst(1);
+  } catch (err) {
+    console.error(err);
+    toast("Couldn't recruit: " + err.message);
+  }
+}
+
+async function cloudRemoveMember(uid) {
+  try {
+    await Cloud.fb.setDoc(myDocRef(), { buddies: Cloud.fb.arrayRemove(uid) }, { merge: true });
+    if (Cloud.addedMe.has(uid)) {
+      toast("Removed from your list. They still have you in their clan, so they'll keep showing up.");
+    } else {
+      toast("Removed from your clan.");
+    }
+  } catch (err) {
+    toast("Couldn't remove: " + err.message);
+  }
+}
+
+async function cloudSendWarCry(uid, cryId) {
+  const last = Cloud.lastCrySent[uid] || 0;
+  if (Date.now() - last < 20000) {
+    toast("One war cry at a time.");
+    return;
+  }
+  Cloud.lastCrySent[uid] = Date.now();
+  const cry = WAR_CRIES.find(c => c.id === cryId) || WAR_CRIES[0];
+  try {
+    await Cloud.fb.setDoc(myDocRef(), { cheers: { [uid]: { s: cry.id, at: Date.now() } } }, { merge: true });
+    const name = (Cloud.members[uid] && Cloud.members[uid].name) || "your clan";
+    toast(`Sent "${cry.text}" ${cry.e} to ${name}`);
+    victoryBurst(0.6);
+  } catch (err) {
+    toast("Couldn't send: " + err.message);
+  }
+}
+
+let pushTimer = null;
+let publishTimer = null;
+function cloudSchedulePush() {
+  if (Cloud.status !== "ready") return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => {
+    cloudPushState().catch(err => {
+      console.error(err);
+      toast("Cloud sync failed. Your progress is still saved on this device.");
+    });
+  }, 1500);
+}
+function cloudSchedulePublish() {
+  if (Cloud.status !== "ready") return;
+  clearTimeout(publishTimer);
+  publishTimer = setTimeout(() => cloudPublish().catch(err => console.error(err)), 1500);
+}
+
+// Coming back to the tab: pick up changes made on your other devices.
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState !== "visible") return;
+  if (today() !== lastDay) {
+    lastDay = today();
+    render();
+  }
+  if (Cloud.status === "ready") {
+    try {
+      await cloudPullAndMerge();
+      cloudSchedulePublish();
+      softRender();
+    } catch (err) {
+      console.error(err);
+    }
+  }
+});
+
+/* ==================================================================
+   Boot
+=================================================================== */
+let lastDay = today();
+setInterval(() => {
+  if (today() !== lastDay) {
+    lastDay = today();
+    softRender();
+  }
+}, 60000);
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+
+fixProfile();
+applyTheme();
+setupEmbers();
+renderNav();
+render();
+cloudInit();
+</script>
+</body>
+</html>
